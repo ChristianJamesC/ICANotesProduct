@@ -3239,7 +3239,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
     const isPRP = form.program === 'prp';
     const levelOptions = isPRP
-      ? [{ value: 'u2', label: 'U2 (Minor/Guardian)' }, { value: 'u3', label: 'U3 (Adult)' }]
+      ? [{ value: 'u2', label: 'U2 (Minor/Guardian)', desc: 'Modifier U2 added to claims' }, { value: 'u3', label: 'U3 (Adult)', desc: 'Modifier U3 added to claims' }]
       : [{ value: 'level-1', label: 'Level 1' }, { value: 'level-2', label: 'Level 2' }, { value: 'level-3', label: 'Level 3' }];
 
     const variantOptions = [
@@ -3308,6 +3308,16 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                   options={variantOptions}
                   placeholder="Select variant…"
                 />
+              </div>
+            )}
+
+            {/* Modifier mapping callout */}
+            {isPRP && form.level && (
+              <div style={{ padding: 'var(--ica-spacing-10) var(--ica-spacing-12)', background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-6)', border: '1px solid var(--ica-color-border)', fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)', display: 'flex', alignItems: 'flex-start', gap: 'var(--ica-spacing-8)' }}>
+                <SvgIcon svgIcon="ica-info" width={14} height={14} style={{ flexShrink: 0, marginTop: 1 }} />
+                <span>
+                  <strong style={{ color: 'var(--ica-color-on-app-surface)' }}>Modifier mapping:</strong> {form.level === 'u2' ? 'U2 (minor or guardian-involved) will be added to H2018 claims.' : 'U3 (adult) will be added to H2018 claims.'} This maps from the enrollment level—no manual modifier entry needed.
+                </span>
               </div>
             )}
 
@@ -3451,6 +3461,11 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                     <span><strong>Pre-authorization obtained</strong> (or pending)</span>
                   </label>
                 </div>
+                
+                {/* Program-scoped diagnoses note */}
+                <div style={{ marginTop: 'var(--ica-spacing-12)', padding: 'var(--ica-spacing-10) var(--ica-spacing-12)', background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-6)', border: '1px solid var(--ica-color-border)', fontSize: 'var(--font-size-11)', color: 'var(--ica-secondary-active)' }}>
+                  <strong style={{ color: 'var(--ica-color-on-app-surface)' }}>Program-scoped diagnoses:</strong> PRP can maintain its own qualifying diagnosis list, separate from OMHC. The diagnosis shown on claims pulls from the program's diagnosis scope, not the global chart.
+                </div>
               </div>
             )}
 
@@ -3479,6 +3494,27 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                     />
                     <span><strong>PRP Program Consent</strong></span>
                   </label>
+                </div>
+                
+                {/* Send via ICANotes Go button */}
+                <div style={{ marginTop: 'var(--ica-spacing-14)', paddingTop: 'var(--ica-spacing-14)', borderTop: '1px dashed var(--ica-color-border)' }}>
+                  <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-10)' }}>
+                    Missing consents? Send forms to the client's mobile device:
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-10)' }}>
+                    <div style={{ cursor: 'pointer' }}>
+                      <Button 
+                        title="Send via ICANotes Go" 
+                        themeColor="secondary" 
+                        fillMode="outline" 
+                        size="small"
+                        icon="ica-mobile-alt"
+                      />
+                    </div>
+                    <span style={{ fontSize: 'var(--font-size-11)', color: 'var(--ica-secondary-active)' }}>
+                      Client receives a link to sign on their phone
+                    </span>
+                  </div>
                 </div>
               </div>
             )}
@@ -4031,6 +4067,72 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                   </div>
                 )}
 
+                {/* Monthly Threshold Configuration */}
+                {form.billingEngine === 'monthly-threshold' && (
+                  <div style={{ background: 'var(--ica-info-subtle)', borderRadius: 'var(--ica-border-radius-8)', padding: 'var(--ica-spacing-16)', marginBottom: 'var(--ica-spacing-16)', border: '1px solid var(--ica-info)' }}>
+                    <div style={{ fontSize: 'var(--font-size-13)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-4)', color: 'var(--ica-info-on-surface)' }}>
+                      Monthly Threshold Configuration
+                    </div>
+                    <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-14)' }}>
+                      Minimum encounters required each month to bill the monthly case rate. These are set per variant in the Rates step, but the countable encounter types are shared.
+                    </div>
+                    
+                    <div className="field" style={{ marginBottom: 'var(--ica-spacing-14)' }}>
+                      <label className="field-label">Countable Encounter Types</label>
+                      <div className="field-hint" style={{ marginBottom: 'var(--ica-spacing-8)' }}>Which encounter types count toward the monthly threshold?</div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ica-spacing-8)' }}>
+                        {[
+                          { value: 'H2016', label: 'H2016 PRP Encounter', default: true },
+                          { value: 'H0002-HA', label: 'H0002 HA Assessment', default: false },
+                          { value: 'H0002-HB', label: 'H0002 HB Assessment', default: false },
+                        ].map(et => (
+                          <label key={et.value} style={{ 
+                            display: 'flex', 
+                            alignItems: 'center', 
+                            gap: 'var(--ica-spacing-6)', 
+                            padding: 'var(--ica-spacing-6) var(--ica-spacing-10)',
+                            borderRadius: 'var(--ica-border-radius-6)',
+                            background: et.default ? 'var(--ica-tertiary-opacity-hover)' : 'var(--ica-color-app-surface)',
+                            border: et.default ? '1px solid var(--ica-tertiary)' : '1px solid var(--ica-color-border)',
+                            fontSize: 'var(--font-size-12)',
+                            cursor: 'pointer'
+                          }}>
+                            <input type="checkbox" defaultChecked={et.default} style={{ accentColor: 'var(--ica-tertiary)' }} />
+                            {et.label}
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--ica-spacing-12)' }}>
+                      <div className="field">
+                        <label className="field-label" style={{ fontSize: 'var(--font-size-12)' }}>Blended (POS 49)</label>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-6)' }}>
+                          <input type="number" className="f-input" defaultValue={6} min={1} max={31} style={{ width: 60 }} />
+                          <span style={{ fontSize: 'var(--font-size-11)', color: 'var(--ica-secondary-active)' }}>min</span>
+                        </div>
+                      </div>
+                      <div className="field">
+                        <label className="field-label" style={{ fontSize: 'var(--font-size-12)' }}>Onsite Only (POS 52)</label>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-6)' }}>
+                          <input type="number" className="f-input" defaultValue={3} min={1} max={31} style={{ width: 60 }} />
+                          <span style={{ fontSize: 'var(--font-size-11)', color: 'var(--ica-secondary-active)' }}>min</span>
+                        </div>
+                      </div>
+                      <div className="field">
+                        <label className="field-label" style={{ fontSize: 'var(--font-size-12)' }}>Offsite Only (POS 15)</label>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-6)' }}>
+                          <input type="number" className="f-input" defaultValue={5} min={1} max={31} style={{ width: 60 }} />
+                          <span style={{ fontSize: 'var(--font-size-11)', color: 'var(--ica-secondary-active)' }}>min</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="field-hint" style={{ marginTop: 'var(--ica-spacing-10)' }}>
+                      Thresholds can differ by level (U2/U3). Configure per-rate thresholds in Step 5 (Rates).
+                    </div>
+                  </div>
+                )}
+
                 <div className="field">
                   <label className="field-label">Codes This Program May Bill <span className="field-required">*</span></label>
                   <div className="field-hint" style={{ marginBottom: 'var(--ica-spacing-8)' }}>From practice_service_codes</div>
@@ -4239,6 +4341,16 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                   </div>
                   <div className="callout-content">
                     Seven built-in rule types: Authorization, Claim field, Relationship constraint, Scope, Conflict, Required artifact, Time-based. The agency creates instances; ICANotes never ships locked payer rules.
+                  </div>
+                </div>
+
+                {/* Practice-level rules clarification */}
+                <div className="callout callout-warning" style={{ marginTop: 'var(--ica-spacing-10)' }}>
+                  <div className="callout-icon">
+                    <SvgIcon svgIcon="ica-info" width={16} height={16} />
+                  </div>
+                  <div className="callout-content">
+                    <strong>Practice-level vs. program-level:</strong> Some compliance rules exist at the practice level and apply across all programs (e.g., credential verification, supervision requirements). Those are configured in <strong>Settings → Practice Rules</strong>, not here. This wizard only shows rules scoped to this specific program.
                   </div>
                 </div>
               </>
@@ -4871,6 +4983,61 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
     return (
       <div className="page">
+        {/* Dashboard Tab Strip - framing this as a tab on the main dashboard */}
+        <div style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: 'var(--ica-spacing-4)',
+          borderBottom: '1px solid var(--ica-color-border)',
+          marginBottom: 'var(--ica-spacing-16)',
+          paddingBottom: 0
+        }}>
+          <div style={{ 
+            padding: 'var(--ica-spacing-10) var(--ica-spacing-16)',
+            fontSize: 'var(--font-size-14)',
+            fontWeight: 'var(--ica-font-weight-500)',
+            color: 'var(--ica-secondary-active)',
+            cursor: 'pointer',
+            borderBottom: '2px solid transparent',
+            marginBottom: '-1px'
+          }}>
+            Overview
+          </div>
+          <div style={{ 
+            padding: 'var(--ica-spacing-10) var(--ica-spacing-16)',
+            fontSize: 'var(--font-size-14)',
+            fontWeight: 'var(--ica-font-weight-500)',
+            color: 'var(--ica-secondary-active)',
+            cursor: 'pointer',
+            borderBottom: '2px solid transparent',
+            marginBottom: '-1px'
+          }}>
+            Appointments
+          </div>
+          <div style={{ 
+            padding: 'var(--ica-spacing-10) var(--ica-spacing-16)',
+            fontSize: 'var(--font-size-14)',
+            fontWeight: 'var(--ica-font-weight-700)',
+            color: 'var(--ica-primary)',
+            cursor: 'pointer',
+            borderBottom: '2px solid var(--ica-primary)',
+            marginBottom: '-1px'
+          }}>
+            PRP Coordinator
+          </div>
+          <div style={{ 
+            padding: 'var(--ica-spacing-10) var(--ica-spacing-16)',
+            fontSize: 'var(--font-size-14)',
+            fontWeight: 'var(--ica-font-weight-500)',
+            color: 'var(--ica-secondary-active)',
+            cursor: 'pointer',
+            borderBottom: '2px solid transparent',
+            marginBottom: '-1px'
+          }}>
+            Tasks
+          </div>
+        </div>
+
         <div className="page-title-area">
           <div className="page-title">PRP Coordinator Dashboard</div>
           <div className="page-sub">November 2026 · Maryland PRP · Logged in as Priya Patel (Coordinator)</div>

@@ -3222,19 +3222,30 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       level: '',
       variant: '',
       guardian: false,
+      // Referral tracking
+      referralType: 'internal', // 'internal' or 'external'
       referringProvider: '',
+      referralDate: '',
+      referralNoteLinked: false,
+      // Eligibility
+      eligibilityDiagnosis: false,
+      eligibilityLicensedReferrer: false,
+      eligibilityPreAuth: false,
+      // Other
       treatingProvider: '',
+      consentToTreat: false,
+      prpProgramConsent: false,
     });
 
     const isPRP = form.program === 'prp';
     const levelOptions = isPRP
-      ? [{ value: 'u2', label: 'U2' }, { value: 'u3', label: 'U3' }]
+      ? [{ value: 'u2', label: 'U2 (Minor/Guardian)' }, { value: 'u3', label: 'U3 (Adult)' }]
       : [{ value: 'level-1', label: 'Level 1' }, { value: 'level-2', label: 'Level 2' }, { value: 'level-3', label: 'Level 3' }];
 
     const variantOptions = [
-      { value: 'blended', label: 'Blended' },
-      { value: 'onsite-only', label: 'Onsite only' },
-      { value: 'offsite-only', label: 'Offsite only' },
+      { value: 'blended', label: 'Blended (POS 49)' },
+      { value: 'onsite-only', label: 'Onsite only (POS 52)' },
+      { value: 'offsite-only', label: 'Offsite only (POS 15)' },
     ];
 
     const programOptions = [
@@ -3242,13 +3253,18 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       { value: 'prp', label: 'Maryland PRP' },
     ];
 
+    const canEnroll = isPRP 
+      ? (form.startDate && form.level && form.treatingProvider && form.referringProvider && form.consentToTreat && form.prpProgramConsent && form.eligibilityDiagnosis && form.eligibilityLicensedReferrer)
+      : (form.startDate && form.level && form.treatingProvider);
+
     return (
       <div className="dlg-backdrop" onClick={onClose}>
-        <div className="dlg" onClick={e => e.stopPropagation()}>
+        <div className="dlg" onClick={e => e.stopPropagation()} style={{ width: isPRP ? 640 : 520, maxHeight: '90vh' }}>
           <div className="dlg-head">
             <div className="dlg-title">Enroll in Program</div>
           </div>
-          <div className="dlg-body">
+          <div className="dlg-body" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+            {/* Program Selection */}
             <div className="f-group">
               <label className="f-label">Program <span className="f-req">*</span></label>
               <SingleSelect
@@ -3259,6 +3275,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
               />
             </div>
 
+            {/* Dates & Level */}
             <div className="form-row">
               <div className="f-group">
                 <label className="f-label">Start Date <span className="f-req">*</span></label>
@@ -3271,20 +3288,6 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 />
               </div>
               <div className="f-group">
-                <label className="f-label">End Date</label>
-                <input
-                  type="date"
-                  className="f-input"
-                  value={form.endDate}
-                  onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))}
-                  disabled={!form.program}
-                />
-                <div className="f-hint">Leave blank for open enrollment.</div>
-              </div>
-            </div>
-
-            <div className="form-row">
-              <div className="f-group">
                 <label className="f-label">Level <span className="f-req">*</span></label>
                 <SingleSelect
                   value={form.level}
@@ -3294,39 +3297,194 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                   disabled={!form.program}
                 />
               </div>
-              {isPRP && (
-                <div className="f-group">
-                  <label className="f-label">Authorized Monthly Variant</label>
-                  <SingleSelect
-                    value={form.variant}
-                    onChange={v => setForm(f => ({ ...f, variant: v }))}
-                    options={variantOptions}
-                    placeholder="Select variant…"
-                  />
-                </div>
-              )}
             </div>
 
-            <div className="f-group">
-              <label className="f-label" style={{ display:'flex', alignItems:'center', gap:'var(--ica-spacing-8)' }}>
-                Guardian / Power of Attorney
-              </label>
-              <div onClick={() => setForm(f => ({ ...f, guardian: !f.guardian }))} style={{ cursor:'pointer', width:'fit-content' }}>
-                <Toggle controlValue={form.guardian} size="medium" />
-              </div>
-              <div className="f-hint">Enable if a guardian or POA is involved in this patient's care under this program.</div>
-            </div>
-
-            <div className="form-row">
+            {isPRP && (
               <div className="f-group">
-                <label className="f-label">Referring Provider</label>
-                <SearchableSelect
-                  value={form.referringProvider}
-                  onChange={v => setForm(f => ({ ...f, referringProvider: v }))}
-                  options={STAFF}
-                  placeholder="Select provider…"
+                <label className="f-label">Authorized Monthly Variant</label>
+                <SingleSelect
+                  value={form.variant}
+                  onChange={v => setForm(f => ({ ...f, variant: v }))}
+                  options={variantOptions}
+                  placeholder="Select variant…"
                 />
               </div>
+            )}
+
+            {/* PRP-specific: Referral Section */}
+            {isPRP && (
+              <>
+                <div style={{ marginTop: 'var(--ica-spacing-16)', paddingTop: 'var(--ica-spacing-16)', borderTop: '1px solid var(--ica-color-border)' }}>
+                  <div style={{ fontSize: 'var(--font-size-14)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-primary)', marginBottom: 'var(--ica-spacing-12)' }}>
+                    Referral from OMHC Provider
+                  </div>
+                  
+                  <div className="f-group" style={{ marginBottom: 'var(--ica-spacing-12)' }}>
+                    <label className="f-label">Referral Source <span className="f-req">*</span></label>
+                    <div style={{ display: 'flex', gap: 'var(--ica-spacing-16)' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-6)', fontSize: 'var(--font-size-13)', cursor: 'pointer' }}>
+                        <input
+                          type="radio"
+                          name="referralType"
+                          value="internal"
+                          checked={form.referralType === 'internal'}
+                          onChange={() => setForm(f => ({ ...f, referralType: 'internal' }))}
+                          style={{ accentColor: 'var(--ica-tertiary)' }}
+                        />
+                        Internal (this practice)
+                      </label>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-6)', fontSize: 'var(--font-size-13)', cursor: 'pointer' }}>
+                        <input
+                          type="radio"
+                          name="referralType"
+                          value="external"
+                          checked={form.referralType === 'external'}
+                          onChange={() => setForm(f => ({ ...f, referralType: 'external' }))}
+                          style={{ accentColor: 'var(--ica-tertiary)' }}
+                        />
+                        External (another agency)
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="form-row">
+                    <div className="f-group">
+                      <label className="f-label">Referring Provider <span className="f-req">*</span></label>
+                      {form.referralType === 'internal' ? (
+                        <SearchableSelect
+                          value={form.referringProvider}
+                          onChange={v => setForm(f => ({ ...f, referringProvider: v }))}
+                          options={STAFF.filter(s => s.label.includes('LCSW') || s.label.includes('LCPC') || s.label.includes('Therapist'))}
+                          placeholder="Select OMHC provider…"
+                        />
+                      ) : (
+                        <input
+                          type="text"
+                          className="f-input"
+                          value={form.referringProvider}
+                          onChange={e => setForm(f => ({ ...f, referringProvider: e.target.value }))}
+                          placeholder="Provider name & NPI"
+                        />
+                      )}
+                    </div>
+                    <div className="f-group">
+                      <label className="f-label">Referral Date <span className="f-req">*</span></label>
+                      <input
+                        type="date"
+                        className="f-input"
+                        value={form.referralDate}
+                        onChange={e => setForm(f => ({ ...f, referralDate: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+
+                  {form.referralType === 'internal' && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)', padding: 'var(--ica-spacing-10)', background: 'var(--ica-success-subtle)', borderRadius: 'var(--ica-border-radius-6)', border: '1px solid var(--ica-success)' }}>
+                      <input
+                        type="checkbox"
+                        checked={form.referralNoteLinked}
+                        onChange={e => setForm(f => ({ ...f, referralNoteLinked: e.target.checked }))}
+                        style={{ width: 16, height: 16, accentColor: 'var(--ica-tertiary)' }}
+                      />
+                      <span style={{ fontSize: 'var(--font-size-13)', color: 'var(--ica-success-on-surface)' }}>
+                        Referral note linked from Dr. Sarah Rogers (Nov 5, 2026)
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* PRP-specific: Eligibility Section */}
+            {isPRP && (
+              <div style={{ marginTop: 'var(--ica-spacing-16)', paddingTop: 'var(--ica-spacing-16)', borderTop: '1px solid var(--ica-color-border)' }}>
+                <div style={{ fontSize: 'var(--font-size-14)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-primary)', marginBottom: 'var(--ica-spacing-12)' }}>
+                  Eligibility Verification
+                </div>
+                
+                {form.referralType === 'internal' ? (
+                  <div style={{ background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-8)', padding: 'var(--ica-spacing-12)', marginBottom: 'var(--ica-spacing-12)' }}>
+                    <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-8)' }}>
+                      Auto-populated from OMHC chart:
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ica-spacing-8)' }}>
+                      <span style={{ padding: '2px 10px', borderRadius: '999px', fontSize: 'var(--font-size-12)', background: 'var(--ica-color-app-surface)', border: '1px solid var(--ica-color-border)' }}>
+                        F33.1 Major Depressive Disorder
+                      </span>
+                      <span style={{ padding: '2px 10px', borderRadius: '999px', fontSize: 'var(--font-size-12)', background: 'var(--ica-color-app-surface)', border: '1px solid var(--ica-color-border)' }}>
+                        F41.1 Generalized Anxiety
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="f-hint" style={{ marginBottom: 'var(--ica-spacing-12)' }}>
+                    External referral: Verify eligibility criteria manually.
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ica-spacing-10)' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-10)', fontSize: 'var(--font-size-13)', cursor: 'pointer', padding: 'var(--ica-spacing-8)', borderRadius: 'var(--ica-border-radius-6)', background: form.eligibilityDiagnosis ? 'var(--ica-tertiary-opacity-hover)' : 'transparent' }}>
+                    <input
+                      type="checkbox"
+                      checked={form.eligibilityDiagnosis}
+                      onChange={e => setForm(f => ({ ...f, eligibilityDiagnosis: e.target.checked }))}
+                      style={{ width: 18, height: 18, accentColor: 'var(--ica-tertiary)' }}
+                    />
+                    <span><strong>Qualifying diagnosis</strong> (schizophrenia, major depression, bipolar, etc.)</span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-10)', fontSize: 'var(--font-size-13)', cursor: 'pointer', padding: 'var(--ica-spacing-8)', borderRadius: 'var(--ica-border-radius-6)', background: form.eligibilityLicensedReferrer ? 'var(--ica-tertiary-opacity-hover)' : 'transparent' }}>
+                    <input
+                      type="checkbox"
+                      checked={form.eligibilityLicensedReferrer}
+                      onChange={e => setForm(f => ({ ...f, eligibilityLicensedReferrer: e.target.checked }))}
+                      style={{ width: 18, height: 18, accentColor: 'var(--ica-tertiary)' }}
+                    />
+                    <span><strong>Licensed referrer</strong> (MD Health Occupation regulations)</span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-10)', fontSize: 'var(--font-size-13)', cursor: 'pointer', padding: 'var(--ica-spacing-8)', borderRadius: 'var(--ica-border-radius-6)', background: form.eligibilityPreAuth ? 'var(--ica-tertiary-opacity-hover)' : 'transparent' }}>
+                    <input
+                      type="checkbox"
+                      checked={form.eligibilityPreAuth}
+                      onChange={e => setForm(f => ({ ...f, eligibilityPreAuth: e.target.checked }))}
+                      style={{ width: 18, height: 18, accentColor: 'var(--ica-tertiary)' }}
+                    />
+                    <span><strong>Pre-authorization obtained</strong> (or pending)</span>
+                  </label>
+                </div>
+              </div>
+            )}
+
+            {/* PRP-specific: Consents Section */}
+            {isPRP && (
+              <div style={{ marginTop: 'var(--ica-spacing-16)', paddingTop: 'var(--ica-spacing-16)', borderTop: '1px solid var(--ica-color-border)' }}>
+                <div style={{ fontSize: 'var(--font-size-14)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-primary)', marginBottom: 'var(--ica-spacing-12)' }}>
+                  Required Consents
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ica-spacing-10)' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-10)', fontSize: 'var(--font-size-13)', cursor: 'pointer', padding: 'var(--ica-spacing-8)', borderRadius: 'var(--ica-border-radius-6)', background: form.consentToTreat ? 'var(--ica-tertiary-opacity-hover)' : 'transparent' }}>
+                    <input
+                      type="checkbox"
+                      checked={form.consentToTreat}
+                      onChange={e => setForm(f => ({ ...f, consentToTreat: e.target.checked }))}
+                      style={{ width: 18, height: 18, accentColor: 'var(--ica-tertiary)' }}
+                    />
+                    <span><strong>Consent to Treat</strong></span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-10)', fontSize: 'var(--font-size-13)', cursor: 'pointer', padding: 'var(--ica-spacing-8)', borderRadius: 'var(--ica-border-radius-6)', background: form.prpProgramConsent ? 'var(--ica-tertiary-opacity-hover)' : 'transparent' }}>
+                    <input
+                      type="checkbox"
+                      checked={form.prpProgramConsent}
+                      onChange={e => setForm(f => ({ ...f, prpProgramConsent: e.target.checked }))}
+                      style={{ width: 18, height: 18, accentColor: 'var(--ica-tertiary)' }}
+                    />
+                    <span><strong>PRP Program Consent</strong></span>
+                  </label>
+                </div>
+              </div>
+            )}
+
+            {/* Treating Provider */}
+            <div style={{ marginTop: 'var(--ica-spacing-16)', paddingTop: 'var(--ica-spacing-16)', borderTop: '1px solid var(--ica-color-border)' }}>
               <div className="f-group">
                 <label className="f-label">Treating Provider <span className="f-req">*</span></label>
                 <SearchableSelect
@@ -3338,12 +3496,11 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
               </div>
             </div>
 
-            {form.program === 'prp' && (
-              <div className="dlg-warning">
-                <SvgIcon svgIcon="ica-warning-triangle" width={16} height={16} />
-                <div>
-                  <strong>2 consents required.</strong> PRP Program Consent and Consent to Treat must be captured before enrollment can be completed.
-                </div>
+            {/* Permission callout */}
+            {isPRP && (
+              <div style={{ marginTop: 'var(--ica-spacing-16)', padding: 'var(--ica-spacing-10) var(--ica-spacing-12)', background: 'var(--ica-info-subtle)', borderRadius: 'var(--ica-border-radius-6)', border: '1px solid var(--ica-info)', fontSize: 'var(--font-size-12)', color: 'var(--ica-info-on-surface)', display: 'flex', alignItems: 'flex-start', gap: 'var(--ica-spacing-8)' }}>
+                <SvgIcon svgIcon="ica-info" width={14} height={14} style={{ flexShrink: 0, marginTop: 1 }} />
+                <span>Program enrollment requires the <strong>Enroll Patients</strong> permission. Only intake staff and administrators can enroll patients in programs.</span>
               </div>
             )}
           </div>
@@ -3351,7 +3508,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             <div onClick={onClose} style={{ cursor:'pointer' }}>
               <Button title="Cancel" themeColor="secondary" fillMode="outline" size="medium" />
             </div>
-            <div onClick={onClose} style={{ cursor:'pointer' }}>
+            <div onClick={() => canEnroll && onClose()} style={{ cursor: canEnroll ? 'pointer' : 'not-allowed', opacity: canEnroll ? 1 : 0.5 }}>
               <Button title="Enroll" themeColor="primary" fillMode="solid" size="medium" />
             </div>
           </div>
@@ -4430,8 +4587,26 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           <div style={{ flex:2, display:'flex', flexDirection:'column', gap:'var(--ica-spacing-16)' }}>
             <div className="content-card" style={{ flex:1 }}>
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', paddingBottom:'var(--ica-spacing-12)', borderBottom:'1px solid var(--ica-color-border)' }}>
-                <div style={{ fontSize:'var(--font-size-16)', fontWeight:'var(--ica-font-weight-700)', color:'var(--ica-primary)' }}>
-                  November 2026 Encounters
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-12)' }}>
+                  <div style={{ fontSize:'var(--font-size-16)', fontWeight:'var(--ica-font-weight-700)', color:'var(--ica-primary)' }}>
+                    Progress Note
+                  </div>
+                  <span style={{
+                    padding: '3px 10px',
+                    borderRadius: '999px',
+                    fontSize: 'var(--font-size-11)',
+                    fontWeight: 'var(--ica-font-weight-700)',
+                    background: 'var(--ica-info-subtle)',
+                    color: 'var(--ica-info-on-surface)',
+                    border: '1px solid var(--ica-info)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.5px',
+                  }}>
+                    PRP
+                  </span>
+                  <span style={{ fontSize: 'var(--font-size-13)', color: 'var(--ica-secondary-active)' }}>
+                    November 2026
+                  </span>
                 </div>
                 <div onClick={() => setShowEncounterForm(true)} style={{ cursor:'pointer' }}>
                   <Button title="Log Encounter" themeColor="primary" fillMode="solid" size="medium" svgIcon="ica-plus" />
@@ -4951,6 +5126,14 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         <div className="page-title-area">
           <div className="page-title">Staff & Program Assignment</div>
           <div className="page-sub">Assign staff to programs and define their roles.</div>
+        </div>
+
+        {/* Callout about visibility */}
+        <div style={{ margin: '0 var(--ica-spacing-24) var(--ica-spacing-16)', padding: 'var(--ica-spacing-12) var(--ica-spacing-16)', background: 'var(--ica-info-subtle)', borderRadius: 'var(--ica-border-radius-8)', border: '1px solid var(--ica-info)', display: 'flex', alignItems: 'flex-start', gap: 'var(--ica-spacing-10)' }}>
+          <SvgIcon svgIcon="ica-info" width={16} height={16} style={{ flexShrink: 0, marginTop: 2, color: 'var(--ica-info-on-surface)' }} />
+          <div style={{ fontSize: 'var(--font-size-13)', color: 'var(--ica-info-on-surface)', lineHeight: 1.5 }}>
+            <strong>Program assignment ≠ chart visibility.</strong> Assigning staff to a program determines which notes they can document and bill under. Chart visibility (which patients they can see) is controlled separately via caseload permissions.
+          </div>
         </div>
 
         <div className="content-card" style={{ background:'var(--ica-color-app-surface)', flex:1 }}>

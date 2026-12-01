@@ -3257,6 +3257,73 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       ? (form.startDate && form.level && form.treatingProvider && form.referringProvider && form.consentToTreat && form.prpProgramConsent && form.eligibilityDiagnosis && form.eligibilityLicensedReferrer)
       : (form.startDate && form.level && form.treatingProvider);
 
+    const [showGoSessions, setShowGoSessions] = useState(false);
+
+    // If showing Go Sessions QR screen
+    if (showGoSessions) {
+      return (
+        <div className="dlg-backdrop" onClick={() => setShowGoSessions(false)}>
+          <div className="dlg" onClick={e => e.stopPropagation()} style={{ width: 500 }}>
+            <div className="dlg-head">
+              <div className="dlg-title">Complete Enrollment Forms</div>
+            </div>
+            <div className="dlg-body" style={{ textAlign: 'center', padding: 'var(--ica-spacing-32)' }}>
+              <div style={{ marginBottom: 'var(--ica-spacing-20)' }}>
+                <div style={{
+                  width: 180, height: 180,
+                  margin: '0 auto',
+                  background: 'white',
+                  border: '1px solid var(--ica-color-border)',
+                  borderRadius: 'var(--ica-border-radius-8)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  padding: 'var(--ica-spacing-12)',
+                }}>
+                  {/* Simulated QR code */}
+                  <div style={{
+                    width: '100%', height: '100%',
+                    background: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%23000' x='0' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='10' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='20' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='30' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='40' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='50' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='0' y='10' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='10' width='10' height='10'/%3E%3Crect fill='%23000' x='0' y='20' width='10' height='10'/%3E%3Crect fill='%23000' x='20' y='20' width='10' height='10'/%3E%3Crect fill='%23000' x='30' y='20' width='10' height='10'/%3E%3Crect fill='%23000' x='40' y='20' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='20' width='10' height='10'/%3E%3Crect fill='%23000' x='0' y='30' width='10' height='10'/%3E%3Crect fill='%23000' x='20' y='30' width='10' height='10'/%3E%3Crect fill='%23000' x='30' y='30' width='10' height='10'/%3E%3Crect fill='%23000' x='40' y='30' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='30' width='10' height='10'/%3E%3Crect fill='%23000' x='0' y='40' width='10' height='10'/%3E%3Crect fill='%23000' x='20' y='40' width='10' height='10'/%3E%3Crect fill='%23000' x='30' y='40' width='10' height='10'/%3E%3Crect fill='%23000' x='40' y='40' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='40' width='10' height='10'/%3E%3Crect fill='%23000' x='0' y='50' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='50' width='10' height='10'/%3E%3Crect fill='%23000' x='0' y='60' width='10' height='10'/%3E%3Crect fill='%23000' x='10' y='60' width='10' height='10'/%3E%3Crect fill='%23000' x='20' y='60' width='10' height='10'/%3E%3Crect fill='%23000' x='30' y='60' width='10' height='10'/%3E%3Crect fill='%23000' x='40' y='60' width='10' height='10'/%3E%3Crect fill='%23000' x='50' y='60' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='60' width='10' height='10'/%3E%3Crect fill='%23000' x='80' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='90' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='80' y='20' width='10' height='10'/%3E%3Crect fill='%23000' x='90' y='40' width='10' height='10'/%3E%3Crect fill='%23000' x='80' y='60' width='10' height='10'/%3E%3Crect fill='%23000' x='90' y='80' width='10' height='10'/%3E%3Crect fill='%23000' x='0' y='80' width='10' height='10'/%3E%3Crect fill='%23000' x='20' y='80' width='10' height='10'/%3E%3Crect fill='%23000' x='40' y='80' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='80' width='10' height='10'/%3E%3Crect fill='%23000' x='0' y='90' width='10' height='10'/%3E%3Crect fill='%23000' x='10' y='90' width='10' height='10'/%3E%3Crect fill='%23000' x='30' y='90' width='10' height='10'/%3E%3Crect fill='%23000' x='50' y='90' width='10' height='10'/%3E%3Crect fill='%23000' x='70' y='90' width='10' height='10'/%3E%3Crect fill='%23000' x='90' y='90' width='10' height='10'/%3E%3C/svg%3E") center/contain no-repeat`,
+                  }} />
+                </div>
+              </div>
+              <div style={{ fontSize: 'var(--font-size-16)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-8)' }}>
+                Scan to open forms on tablet
+              </div>
+              <div style={{ fontSize: 'var(--font-size-13)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-20)' }}>
+                PRP Intake Package · 4 forms
+              </div>
+
+              <div style={{ background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-8)', padding: 'var(--ica-spacing-14)', marginBottom: 'var(--ica-spacing-16)' }}>
+                <div style={{ fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-8)', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--ica-secondary-active)' }}>
+                  Forms in Package
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ica-spacing-6)', textAlign: 'left' }}>
+                  {['Consent to treat', 'PRP program consent', 'Release to treating provider', 'DLA-20 (adult)'].map(f => (
+                    <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)', fontSize: 'var(--font-size-13)' }}>
+                      <span style={{ width: 16, height: 16, borderRadius: '50%', border: '2px solid var(--ica-color-border)', background: 'var(--ica-color-app-surface)' }} />
+                      {f}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>
+                Each form saves separately to the chart—not as one PDF.<br/>
+                Patient completes on tablet with staff assistance.
+              </div>
+            </div>
+            <div className="dlg-foot">
+              <div onClick={() => setShowGoSessions(false)} style={{ cursor:'pointer' }}>
+                <Button title="Back to Enrollment" themeColor="secondary" fillMode="outline" size="medium" />
+              </div>
+              <div onClick={onClose} style={{ cursor:'pointer' }}>
+                <Button title="Complete Enrollment" themeColor="primary" fillMode="solid" size="medium" />
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="dlg-backdrop" onClick={onClose}>
         <div className="dlg" onClick={e => e.stopPropagation()} style={{ width: isPRP ? 640 : 520, maxHeight: '90vh' }}>
@@ -3540,12 +3607,19 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
               </div>
             )}
           </div>
-          <div className="dlg-foot">
+          <div className="dlg-foot" style={{ justifyContent: 'space-between' }}>
             <div onClick={onClose} style={{ cursor:'pointer' }}>
               <Button title="Cancel" themeColor="secondary" fillMode="outline" size="medium" />
             </div>
-            <div onClick={() => canEnroll && onClose()} style={{ cursor: canEnroll ? 'pointer' : 'not-allowed', opacity: canEnroll ? 1 : 0.5 }}>
-              <Button title="Enroll" themeColor="primary" fillMode="solid" size="medium" />
+            <div style={{ display: 'flex', gap: 'var(--ica-spacing-10)' }}>
+              {canEnroll && (
+                <div onClick={() => setShowGoSessions(true)} style={{ cursor:'pointer' }}>
+                  <Button title="Open Forms on Tablet" themeColor="secondary" fillMode="solid" size="medium" svgIcon="ica-qrcode" />
+                </div>
+              )}
+              <div onClick={() => canEnroll && onClose()} style={{ cursor: canEnroll ? 'pointer' : 'not-allowed', opacity: canEnroll ? 1 : 0.5 }}>
+                <Button title="Enroll" themeColor="primary" fillMode="solid" size="medium" />
+              </div>
             </div>
           </div>
         </div>
@@ -3559,12 +3633,38 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   function ChartScene() {
     const [enrollments] = useState(ENROLLMENTS_DATA);
     const [showEnrollDialog, setShowEnrollDialog] = useState(false);
+    const [programFilter, setProgramFilter] = useState('all');
+    const [activeTab, setActiveTab] = useState('notes'); // 'notes' or 'enrollments'
+
+    // Sample notes data for the chart
+    const [notes] = useState([
+      { id: 1, type: 'Progress Note', program: 'PRP', date: '2026-11-18', provider: 'James Morningstar', status: 'Complete' },
+      { id: 2, type: 'PRP Encounter', program: 'PRP', date: '2026-11-12', provider: 'James Morningstar', status: 'Complete' },
+      { id: 3, type: 'Treatment Plan', program: 'OMHC', date: '2026-11-08', provider: 'Dr. Sarah Rogers', status: 'Complete' },
+      { id: 4, type: 'Progress Note', program: 'OMHC', date: '2026-11-01', provider: 'Dr. Sarah Rogers', status: 'Complete' },
+      { id: 5, type: 'PRP Complete Evaluation', program: 'PRP', date: '2026-10-15', provider: 'James Morningstar', status: 'Complete' },
+      { id: 6, type: 'Initial Assessment', program: 'OMHC', date: '2026-10-01', provider: 'Dr. Sarah Rogers', status: 'Complete' },
+    ]);
+
+    const filteredNotes = programFilter === 'all' 
+      ? notes 
+      : notes.filter(n => n.program === programFilter);
 
     function daysEnrolled(startDate) {
       const start = new Date(startDate);
       const now = new Date('2026-11-10'); // Fixed demo date
       return Math.floor((now - start) / (1000 * 60 * 60 * 24));
     }
+
+    const programBadgeStyle = (program) => ({
+      padding: '2px 8px',
+      borderRadius: '999px',
+      fontSize: 'var(--font-size-11)',
+      fontWeight: 'var(--ica-font-weight-700)',
+      background: program === 'PRP' ? 'var(--ica-info-subtle)' : 'var(--ica-primary-subtle)',
+      color: program === 'PRP' ? 'var(--ica-info-on-surface)' : 'var(--ica-primary-on-surface)',
+      border: program === 'PRP' ? '1px solid var(--ica-info)' : '1px solid var(--ica-primary)',
+    });
 
     return (
       <div style={{ display:'flex', flexDirection:'column', height:'100%' }}>
@@ -3577,70 +3677,176 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         </div>
 
         <div style={{ flex:1, overflow:'auto', background:'#b4c3d2', padding:'var(--ica-spacing-24)' }}>
-          <div className="content-card">
-            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', paddingBottom:'var(--ica-spacing-12)', borderBottom:'1px solid var(--ica-color-border)' }}>
-              <div style={{ fontSize:'var(--font-size-16)', fontWeight:'var(--ica-font-weight-700)', color:'var(--ica-primary)' }}>
-                Program Enrollments
-              </div>
-              <div onClick={() => setShowEnrollDialog(true)} style={{ cursor:'pointer' }}>
-                <Button title="Enroll in Program" themeColor="primary" fillMode="solid" size="medium" svgIcon="ica-plus" />
-              </div>
-            </div>
-
-            <p style={{ fontSize:'var(--font-size-14)', color:'var(--ica-secondary-active)' }}>
-              Active and historical program enrollments for this patient.
-            </p>
-
-            <div className="grid-wrap">
-              <table className="kgrid">
-                <colgroup>
-                  <col style={{ width:'140px' }} />
-                  <col style={{ width:'80px' }} />
-                  <col style={{ width:'100px' }} />
-                  <col style={{ width:'120px' }} />
-                  <col style={{ width:'100px' }} />
-                  <col style={{ width:'160px' }} />
-                  <col style={{ width:'80px' }} />
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th>Program</th>
-                    <th>Status</th>
-                    <th>Start Date</th>
-                    <th>Level / Variant</th>
-                    <th>Days Enrolled</th>
-                    <th>Treating Provider</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {enrollments.map(e => (
-                    <tr key={e.id}>
-                      <td style={{ fontWeight:'var(--ica-font-weight-700)' }}>{e.programName}</td>
-                      <td><span className={e.status === 'Active' ? 'status-active' : 'status-inactive'}>{e.status}</span></td>
-                      <td>{new Date(e.startDate).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}</td>
-                      <td>
-                        {e.level}
-                        {e.variant && <span style={{ color:'var(--ica-secondary-active)', marginLeft:'var(--ica-spacing-4)' }}>({e.variant})</span>}
-                      </td>
-                      <td>{daysEnrolled(e.startDate)}</td>
-                      <td>{e.treatingProvider}</td>
-                      <td>
-                        <div className="row-actions">
-                          <div className="icon-btn" title="Edit">
-                            <SvgIcon svgIcon="ica-pencil" width={14} height={14} />
-                          </div>
-                          <div className="icon-btn" title="Discharge">
-                            <SvgIcon svgIcon="ica-logout" width={14} height={14} />
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          {/* Tabs for Notes vs Enrollments */}
+          <div style={{ display: 'flex', gap: 'var(--ica-spacing-4)', marginBottom: 'var(--ica-spacing-16)' }}>
+            <button
+              onClick={() => setActiveTab('notes')}
+              style={{
+                padding: 'var(--ica-spacing-10) var(--ica-spacing-20)',
+                borderRadius: 'var(--ica-border-radius-8) var(--ica-border-radius-8) 0 0',
+                border: 'none',
+                background: activeTab === 'notes' ? 'var(--ica-color-app-surface)' : 'transparent',
+                color: activeTab === 'notes' ? 'var(--ica-primary)' : 'var(--ica-secondary-active)',
+                fontWeight: activeTab === 'notes' ? 'var(--ica-font-weight-700)' : 'var(--ica-font-weight-500)',
+                fontSize: 'var(--font-size-14)',
+                cursor: 'pointer',
+                borderBottom: activeTab === 'notes' ? 'none' : '2px solid transparent',
+              }}
+            >
+              Notes
+            </button>
+            <button
+              onClick={() => setActiveTab('enrollments')}
+              style={{
+                padding: 'var(--ica-spacing-10) var(--ica-spacing-20)',
+                borderRadius: 'var(--ica-border-radius-8) var(--ica-border-radius-8) 0 0',
+                border: 'none',
+                background: activeTab === 'enrollments' ? 'var(--ica-color-app-surface)' : 'transparent',
+                color: activeTab === 'enrollments' ? 'var(--ica-primary)' : 'var(--ica-secondary-active)',
+                fontWeight: activeTab === 'enrollments' ? 'var(--ica-font-weight-700)' : 'var(--ica-font-weight-500)',
+                fontSize: 'var(--font-size-14)',
+                cursor: 'pointer',
+              }}
+            >
+              Program Enrollments
+            </button>
           </div>
+
+          {/* Notes Tab */}
+          {activeTab === 'notes' && (
+            <div className="content-card">
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', paddingBottom:'var(--ica-spacing-12)', borderBottom:'1px solid var(--ica-color-border)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-16)' }}>
+                  <div style={{ fontSize:'var(--font-size-16)', fontWeight:'var(--ica-font-weight-700)', color:'var(--ica-primary)' }}>
+                    Chart Notes
+                  </div>
+                  {/* Program Filter */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)' }}>
+                    <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>Filter:</span>
+                    <select
+                      className="f-input"
+                      value={programFilter}
+                      onChange={e => setProgramFilter(e.target.value)}
+                      style={{ width: 'auto', fontSize: 'var(--font-size-12)', padding: '4px 24px 4px 8px', height: 28 }}
+                    >
+                      <option value="all">All Programs</option>
+                      <option value="PRP">Maryland PRP</option>
+                      <option value="OMHC">OMHC</option>
+                    </select>
+                  </div>
+                </div>
+                <div style={{ cursor:'pointer' }}>
+                  <Button title="Start Note" themeColor="primary" fillMode="solid" size="medium" svgIcon="ica-plus" />
+                </div>
+              </div>
+
+              <div className="grid-wrap">
+                <table className="kgrid">
+                  <colgroup>
+                    <col style={{ width:'200px' }} />
+                    <col style={{ width:'100px' }} />
+                    <col style={{ width:'100px' }} />
+                    <col style={{ width:'160px' }} />
+                    <col style={{ width:'80px' }} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>Note Type</th>
+                      <th>Program</th>
+                      <th>Date</th>
+                      <th>Provider</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredNotes.map(n => (
+                      <tr key={n.id} style={{ cursor: 'pointer' }}>
+                        <td style={{ fontWeight:'var(--ica-font-weight-700)' }}>{n.type}</td>
+                        <td><span style={programBadgeStyle(n.program)}>{n.program}</span></td>
+                        <td>{new Date(n.date).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}</td>
+                        <td>{n.provider}</td>
+                        <td><span className="status-active">{n.status}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {programFilter !== 'all' && (
+                <div style={{ marginTop: 'var(--ica-spacing-12)', fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>
+                  Showing {filteredNotes.length} of {notes.length} notes · <span style={{ color: 'var(--ica-primary)', cursor: 'pointer' }} onClick={() => setProgramFilter('all')}>Clear filter</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Enrollments Tab */}
+          {activeTab === 'enrollments' && (
+            <div className="content-card">
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', paddingBottom:'var(--ica-spacing-12)', borderBottom:'1px solid var(--ica-color-border)' }}>
+                <div style={{ fontSize:'var(--font-size-16)', fontWeight:'var(--ica-font-weight-700)', color:'var(--ica-primary)' }}>
+                  Program Enrollments
+                </div>
+                <div onClick={() => setShowEnrollDialog(true)} style={{ cursor:'pointer' }}>
+                  <Button title="Enroll in Program" themeColor="primary" fillMode="solid" size="medium" svgIcon="ica-plus" />
+                </div>
+              </div>
+
+              <p style={{ fontSize:'var(--font-size-14)', color:'var(--ica-secondary-active)' }}>
+                Active and historical program enrollments for this patient.
+              </p>
+
+              <div className="grid-wrap">
+                <table className="kgrid">
+                  <colgroup>
+                    <col style={{ width:'140px' }} />
+                    <col style={{ width:'80px' }} />
+                    <col style={{ width:'100px' }} />
+                    <col style={{ width:'120px' }} />
+                    <col style={{ width:'100px' }} />
+                    <col style={{ width:'160px' }} />
+                    <col style={{ width:'80px' }} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>Program</th>
+                      <th>Status</th>
+                      <th>Start Date</th>
+                      <th>Level / Variant</th>
+                      <th>Days Enrolled</th>
+                      <th>Treating Provider</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {enrollments.map(e => (
+                      <tr key={e.id}>
+                        <td style={{ fontWeight:'var(--ica-font-weight-700)' }}>{e.programName}</td>
+                        <td><span className={e.status === 'Active' ? 'status-active' : 'status-inactive'}>{e.status}</span></td>
+                        <td>{new Date(e.startDate).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}</td>
+                        <td>
+                          {e.level}
+                          {e.variant && <span style={{ color:'var(--ica-secondary-active)', marginLeft:'var(--ica-spacing-4)' }}>({e.variant})</span>}
+                        </td>
+                        <td>{daysEnrolled(e.startDate)}</td>
+                        <td>{e.treatingProvider}</td>
+                        <td>
+                          <div className="row-actions">
+                            <div className="icon-btn" title="Edit">
+                              <SvgIcon svgIcon="ica-pencil" width={14} height={14} />
+                            </div>
+                            <div className="icon-btn" title="Discharge">
+                              <SvgIcon svgIcon="ica-logout" width={14} height={14} />
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
 
         {showEnrollDialog && <EnrollmentDialog onClose={() => setShowEnrollDialog(false)} />}
@@ -3732,6 +3938,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   ============================================================ */
   function ProgramSetupWizard({ onClose, onComplete }) {
     const [step, setStep] = useState(1);
+    const [lastSavedStep, setLastSavedStep] = useState(0); // Track auto-save progress
     const [form, setForm] = useState({
       // Step 1: Identity (with template dropdown)
       template: 'mdprp',
@@ -3776,14 +3983,30 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       // Step 6: Artifacts & Consents
       noteTypes: ['Complete Evaluation (PRP)', 'Treatment plan', 'Plan review', 'PRP encounter', 'Monthly progress summary', 'Coordination of care note', 'Discharge summary'],
       forms: ['DLA-20 (adult)', 'DLA-20 Youth', 'Consent to treat', 'PRP program consent', 'Release to treating provider', 'Request for PRP'],
+      // Form packages for enrollment
+      enrollmentPackage: 'prp-intake',
+      formPackages: [
+        { id: 'prp-intake', name: 'PRP Intake Package', forms: ['Consent to treat', 'PRP program consent', 'Release to treating provider', 'DLA-20 (adult)'] },
+        { id: 'prp-transition', name: 'PRP Transition Package', forms: ['PRP program consent', 'Release to treating provider'] },
+      ],
       consents: [
         { name: 'Consent to treat', timing: 'required' },
         { name: 'PRP program consent', timing: 'required' },
         { name: 'Release to treating provider', timing: '14days' },
       ],
+      // Enrollment requirements
+      referralRequired: true, // Configurable per program
       // Step 7: Review & Attest
       attested: false,
     });
+
+    // Auto-save when moving to next step
+    function goToStep(newStep) {
+      if (newStep > step) {
+        setLastSavedStep(Math.max(lastSavedStep, step));
+      }
+      setStep(newStep);
+    }
 
     const STEPS = [
       { num: 1, label: 'Identity' },
@@ -3892,7 +4115,22 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           {/* Header */}
           <div className="wizard-header">
             <div>
-              <div className="wizard-title">Configure New Program</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-10)' }}>
+                <div className="wizard-title">Configure New Program</div>
+                {lastSavedStep > 0 && (
+                  <span style={{
+                    padding: '3px 10px',
+                    borderRadius: '999px',
+                    fontSize: 'var(--font-size-11)',
+                    fontWeight: 'var(--ica-font-weight-500)',
+                    background: 'var(--ica-success-subtle)',
+                    color: 'var(--ica-success-on-surface)',
+                    border: '1px solid var(--ica-success)',
+                  }}>
+                    Draft saved through step {lastSavedStep}
+                  </span>
+                )}
+              </div>
               <div className="wizard-subtitle">
                 Templates are starting points only. The agency reviews, edits and attests to every value.
               </div>
@@ -4135,7 +4373,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
                 <div className="field">
                   <label className="field-label">Codes This Program May Bill <span className="field-required">*</span></label>
-                  <div className="field-hint" style={{ marginBottom: 'var(--ica-spacing-8)' }}>From practice_service_codes</div>
+                  <div className="field-hint" style={{ marginBottom: 'var(--ica-spacing-8)' }}>From practice_service_codes. Maryland uses non-standard codes—you can add new ones below.</div>
                   <div className="checklist-grid">
                     {['H0002-HA', 'H0002-HB', 'H2016', 'H2018', '90889-HG', '00000', 'H0036', 'H2017', '90837'].map(code => (
                       <div
@@ -4156,6 +4394,22 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                         </div>
                       </div>
                     ))}
+                    {/* Add code tile */}
+                    <div
+                      className="checklist-tile"
+                      style={{ border: '2px dashed var(--ica-color-border)', background: 'transparent' }}
+                      onClick={() => {
+                        const newCode = prompt('Enter service code (e.g., H2019-HE):');
+                        if (newCode && newCode.trim()) {
+                          setForm(f => ({ ...f, codes: [...f.codes, newCode.trim().toUpperCase()] }));
+                        }
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', gap: 'var(--ica-spacing-6)', color: 'var(--ica-secondary-active)' }}>
+                        <span style={{ fontSize: 'var(--font-size-18)', lineHeight: 1 }}>+</span>
+                        <span style={{ fontSize: 'var(--font-size-12)' }}>Add code</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </>
@@ -4453,6 +4707,85 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
                 <div className="divider" style={{ margin: 'var(--ica-spacing-16) 0' }} />
 
+                {/* Enrollment Form Package - NEW */}
+                <div style={{ background: 'var(--ica-info-subtle)', borderRadius: 'var(--ica-border-radius-8)', padding: 'var(--ica-spacing-16)', border: '1px solid var(--ica-info)' }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--ica-spacing-12)', marginBottom: 'var(--ica-spacing-14)' }}>
+                    <SvgIcon svgIcon="ica-document-stack" width={20} height={20} color="var(--ica-info-on-surface)" style={{ flexShrink: 0, marginTop: 2 }} />
+                    <div>
+                      <div style={{ fontSize: 'var(--font-size-14)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-info-on-surface)', marginBottom: 'var(--ica-spacing-4)' }}>
+                        Enrollment Form Package
+                      </div>
+                      <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>
+                        When a patient is enrolled, intake staff will scan a QR code to load this package on a tablet. Forms are saved separately to the chart—not as one PDF.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="field" style={{ marginBottom: 'var(--ica-spacing-12)' }}>
+                    <label className="field-label">Package for Enrollment</label>
+                    <SingleSelect
+                      value={form.enrollmentPackage}
+                      onChange={v => setForm(f => ({ ...f, enrollmentPackage: v }))}
+                      options={[
+                        { value: 'prp-intake', label: 'PRP Intake Package (4 forms)' },
+                        { value: 'prp-transition', label: 'PRP Transition Package (2 forms)' },
+                        { value: 'custom', label: '+ Create new package...' },
+                      ]}
+                    />
+                  </div>
+
+                  {form.enrollmentPackage && form.enrollmentPackage !== 'custom' && (
+                    <div style={{ background: 'var(--ica-color-app-surface)', borderRadius: 'var(--ica-border-radius-6)', padding: 'var(--ica-spacing-10)' }}>
+                      <div style={{ fontSize: 'var(--font-size-11)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-6)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                        Package Contents
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ica-spacing-6)' }}>
+                        {(form.formPackages.find(p => p.id === form.enrollmentPackage)?.forms || []).map(f => (
+                          <span key={f} style={{
+                            padding: '3px 10px',
+                            borderRadius: 'var(--ica-border-radius-4)',
+                            fontSize: 'var(--font-size-12)',
+                            background: 'var(--ica-secondary-subtle)',
+                            border: '1px solid var(--ica-color-border)',
+                          }}>
+                            {f}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="divider" style={{ margin: 'var(--ica-spacing-16) 0' }} />
+
+                {/* Enrollment Requirements - NEW */}
+                <div>
+                  <div style={{ fontSize: 'var(--font-size-13)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-12)' }}>
+                    Enrollment Requirements
+                  </div>
+                  
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ica-spacing-12)', background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-8)', marginBottom: 'var(--ica-spacing-10)' }}>
+                    <div>
+                      <div style={{ fontSize: 'var(--font-size-13)', fontWeight: 'var(--ica-font-weight-700)' }}>Referral Required</div>
+                      <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>Patient must have a referral source documented to enroll</div>
+                    </div>
+                    <div onClick={() => setForm(f => ({ ...f, referralRequired: !f.referralRequired }))}>
+                      <Toggle checked={form.referralRequired} />
+                    </div>
+                  </div>
+
+                  <div className="callout callout-info" style={{ marginTop: 'var(--ica-spacing-10)' }}>
+                    <div className="callout-icon">
+                      <SvgIcon svgIcon="ica-info" width={16} height={16} />
+                    </div>
+                    <div className="callout-content">
+                      PRP requires a referral from an OMHC provider. Other programs may not require referrals—configure based on your payer requirements.
+                    </div>
+                  </div>
+                </div>
+
+                <div className="divider" style={{ margin: 'var(--ica-spacing-16) 0' }} />
+
                 <div>
                   <div style={{ fontSize: 'var(--font-size-13)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-8)' }}>
                     Consents Required to Enroll
@@ -4585,7 +4918,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 <Button title="Cancel" themeColor="secondary" fillMode="flat" size="medium" />
               </div>
               {step < 7 ? (
-                <div onClick={() => canContinue() && setStep(s => s + 1)} style={{ cursor: canContinue() ? 'pointer' : 'not-allowed', opacity: canContinue() ? 1 : 0.5 }}>
+                <div onClick={() => canContinue() && goToStep(step + 1)} style={{ cursor: canContinue() ? 'pointer' : 'not-allowed', opacity: canContinue() ? 1 : 0.5 }}>
                   <Button title="Continue" themeColor="primary" fillMode="solid" size="medium" svgIcon="ica-arrow-right" />
                 </div>
               ) : (
@@ -4698,6 +5031,31 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           {/* Left: Encounter Log */}
           <div style={{ flex:2, display:'flex', flexDirection:'column', gap:'var(--ica-spacing-16)' }}>
             <div className="content-card" style={{ flex:1 }}>
+              {/* Note Header - Shows how it would appear on PDF */}
+              <div style={{ background: 'var(--ica-secondary-subtle)', margin: '-16px -16px 16px -16px', padding: 'var(--ica-spacing-14) var(--ica-spacing-16)', borderBottom: '1px solid var(--ica-color-border)', borderRadius: 'var(--ica-border-radius-12) var(--ica-border-radius-12) 0 0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div>
+                    <div style={{ fontSize: 'var(--font-size-11)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-secondary-active)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>
+                      Program
+                    </div>
+                    <div style={{ fontSize: 'var(--font-size-14)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-info-on-surface)' }}>
+                      Maryland PRP
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: 'var(--font-size-11)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-secondary-active)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>
+                      Patient
+                    </div>
+                    <div style={{ fontSize: 'var(--font-size-14)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-color-on-app-surface)' }}>
+                      David Hernandez
+                    </div>
+                  </div>
+                </div>
+                <div style={{ fontSize: 'var(--font-size-10)', color: 'var(--ica-secondary-active)', marginTop: 'var(--ica-spacing-6)', fontStyle: 'italic' }}>
+                  ↑ This header appears on the PDF when the note is finalized
+                </div>
+              </div>
+
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', paddingBottom:'var(--ica-spacing-12)', borderBottom:'1px solid var(--ica-color-border)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-12)' }}>
                   <div style={{ fontSize:'var(--font-size-16)', fontWeight:'var(--ica-font-weight-700)', color:'var(--ica-primary)' }}>

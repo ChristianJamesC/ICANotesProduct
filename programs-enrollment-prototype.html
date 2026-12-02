@@ -773,13 +773,14 @@
       backdrop-filter: blur(2px);
     }
     .wizard {
-      width: 900px; max-width: 95vw; max-height: 90vh;
+      width: 900px; max-width: 95vw; height: 85vh;
       background: var(--ica-color-app-surface);
       border-radius: var(--ica-border-radius-16);
       display: flex; flex-direction: column;
       box-shadow: 0 8px 32px rgba(0,0,0,.24);
       overflow: hidden;
     }
+    .wizard > * { min-width: 0; }
 
     /* ---- Wizard Header ---- */
     .wizard-header {
@@ -805,46 +806,58 @@
 
     /* ---- Wizard Steps Indicator ---- */
     .wizard-steps {
-      display: flex; align-items: center; justify-content: center;
-      padding: var(--ica-spacing-16) var(--ica-spacing-24);
+      display: flex; align-items: flex-start; justify-content: space-between;
+      padding: var(--ica-spacing-16) var(--ica-spacing-32);
       background: var(--ica-secondary-subtle);
       border-bottom: 1px solid var(--ica-color-border);
-      gap: var(--ica-spacing-8);
     }
     .wizard-step {
-      display: flex; align-items: center; gap: var(--ica-spacing-8);
+      display: flex; align-items: center; flex: 1;
+    }
+    .wizard-step:last-child {
+      flex: 0;
+    }
+    .wizard-step-circle-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: var(--ica-spacing-6);
     }
     .wizard-step-num {
-      width: 28px; height: 28px; border-radius: 50%;
+      width: 32px; height: 32px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-size: var(--font-size-12); font-weight: var(--ica-font-weight-700);
+      font-size: var(--font-size-13); font-weight: var(--ica-font-weight-700);
       background: var(--ica-color-app-surface);
       border: 2px solid var(--ica-color-border);
       color: var(--ica-secondary-active);
       transition: all 0.2s;
+      flex-shrink: 0;
     }
     .wizard-step.active .wizard-step-num {
       background: var(--ica-primary); border-color: var(--ica-primary); color: white;
     }
     .wizard-step.completed .wizard-step-num {
-      background: var(--ica-success); border-color: var(--ica-success); color: white;
+      background: var(--ica-primary); border-color: var(--ica-primary); color: white;
     }
     .wizard-step-label {
-      font-size: var(--font-size-13); font-weight: var(--ica-font-weight-500);
-      color: var(--ica-secondary-active);
+      font-size: var(--font-size-11); color: var(--ica-secondary-active);
+      white-space: nowrap;
     }
-    .wizard-step.active .wizard-step-label { color: var(--ica-primary); font-weight: var(--ica-font-weight-700); }
-    .wizard-step.completed .wizard-step-label { color: var(--ica-success-on-surface); }
+    .wizard-step.active .wizard-step-label {
+      color: var(--ica-primary); font-weight: var(--ica-font-weight-700);
+    }
+    .wizard-step.completed .wizard-step-label {
+      color: var(--ica-primary);
+    }
     .wizard-step-connector {
-      width: 40px; height: 2px; background: var(--ica-color-border); margin: 0 var(--ica-spacing-4);
+      flex: 1; height: 3px; background: var(--ica-color-border); margin: 0 var(--ica-spacing-8);
+      margin-top: 14px;
     }
-    .wizard-step.completed + .wizard-step-connector,
-    .wizard-step-connector.completed { background: var(--ica-success); }
+    .wizard-step-connector.completed { background: var(--ica-primary); }
 
     /* ---- Wizard Body ---- */
     .wizard-body {
       flex: 1; overflow-y: auto; padding: var(--ica-spacing-24) var(--ica-spacing-32);
-      display: flex; flex-direction: column; gap: var(--ica-spacing-20);
+      display: flex; flex-direction: column; gap: var(--ica-spacing-20); min-width: 0;
+    }
+    .wizard-body > * { min-width: 0; }
     }
     .wizard-section-title {
       font-size: var(--font-size-16); font-weight: var(--ica-font-weight-700);
@@ -869,7 +882,7 @@
        FORM FIELD GROUP - Clean, Consistent Form Layout
     ============================================================ */
     .field {
-      display: flex; flex-direction: column; gap: var(--ica-spacing-6);
+      display: flex; flex-direction: column; gap: var(--ica-spacing-6); min-width: 0;
     }
     .field-label {
       font-size: var(--font-size-13); font-weight: var(--ica-font-weight-700);
@@ -882,10 +895,10 @@
       line-height: 1.4;
     }
     .field-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: var(--ica-spacing-20);
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--ica-spacing-20);
     }
     .field-row-3 {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--ica-spacing-20);
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--ica-spacing-20);
     }
 
     /* ============================================================
@@ -1141,6 +1154,7 @@
     .kgrid tbody td { padding: 4px var(--ica-spacing-12); vertical-align: middle; border-bottom: 1px solid var(--ica-color-border-alt); }
     .kgrid tbody td + td { border-left: 1px solid rgba(0,0,0,.08); }
     .kgrid tbody tr:last-child td { border-bottom: none; }
+    .grid-empty { text-align: center; padding: var(--ica-spacing-24) !important; color: var(--ica-secondary-active); font-size: var(--font-size-14); background: var(--ica-secondary-subtle) !important; }
 
     /* ============================================================
        Inner Tabs (for program detail)
@@ -1159,7 +1173,7 @@
     /* ============================================================
        Form Components
     ============================================================ */
-    .ms-wrap        { position: relative; }
+    .ms-wrap        { position: relative; width: 100%; }
     .ms-box         { display: flex; align-items: center; height: 32px; padding: 0 0 0 var(--ica-spacing-10); background: var(--ica-secondary-subtle); border: 1px solid var(--ica-color-border); border-radius: var(--ica-border-radius-8); font-size: var(--font-size-14); font-family: var(--font-lato); color: var(--ica-color-on-app-surface); cursor: pointer; user-select: none; overflow: hidden; }
     .ms-box:hover   { background: var(--ica-color-surface-alt); }
     .ms-box.ms-open { border-color: var(--ica-color-on-app-surface); box-shadow: 0 0 0 3px var(--ica-tertiary-opacity-focus); }
@@ -2700,7 +2714,17 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       if (disabled) return;
       if (wrapRef.current) {
         const rect = wrapRef.current.getBoundingClientRect();
-        setPos({ top: rect.bottom + 2, left: rect.left, width: Math.max(rect.width, 220) });
+        const dropdownHeight = 240;
+        const spaceBelow = window.innerHeight - rect.bottom;
+        const spaceAbove = rect.top;
+        const openUpward = spaceBelow < dropdownHeight && spaceAbove > spaceBelow;
+        setPos({ 
+          top: openUpward ? null : rect.bottom + 2, 
+          bottom: openUpward ? (window.innerHeight - rect.top + 2) : null,
+          left: rect.left, 
+          width: Math.max(rect.width, 220),
+          openUpward 
+        });
       }
       setOpen(o => !o);
     }
@@ -2721,7 +2745,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         {open && (
           <>
             <div style={{ position:'fixed', inset:0, zIndex:498 }} onClick={() => setOpen(false)} />
-            <div className="ms-list" style={{ position:'fixed', top:pos.top, left:pos.left, width:pos.width, zIndex:499 }}>
+            <div className="ms-list" style={{ position:'fixed', top: pos.openUpward ? 'auto' : pos.top, bottom: pos.openUpward ? pos.bottom : 'auto', left:pos.left, width:pos.width, zIndex:499 }}>
               <div className="ms-options">
                 {options.map(opt => (
                   <div
@@ -2757,7 +2781,17 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     function handleOpen() {
       if (wrapRef.current) {
         const rect = wrapRef.current.getBoundingClientRect();
-        setPos({ top: rect.bottom + 2, left: rect.left, width: Math.max(rect.width, 220) });
+        const dropdownHeight = 280;
+        const spaceBelow = window.innerHeight - rect.bottom;
+        const spaceAbove = rect.top;
+        const openUpward = spaceBelow < dropdownHeight && spaceAbove > spaceBelow;
+        setPos({ 
+          top: openUpward ? null : rect.bottom + 2, 
+          bottom: openUpward ? (window.innerHeight - rect.top + 2) : null,
+          left: rect.left, 
+          width: Math.max(rect.width, 220),
+          openUpward 
+        });
       }
       setOpen(o => !o);
     }
@@ -2777,7 +2811,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         {open && (
           <>
             <div style={{ position:'fixed', inset:0, zIndex:498 }} onClick={handleClose} />
-            <div className="ms-list" style={{ position:'fixed', top:pos.top, left:pos.left, width:pos.width, zIndex:499, maxHeight:280 }}>
+            <div className="ms-list" style={{ position:'fixed', top: pos.openUpward ? 'auto' : pos.top, bottom: pos.openUpward ? pos.bottom : 'auto', left:pos.left, width:pos.width, zIndex:499, maxHeight:280 }}>
               <div className="ms-search" onClick={e => e.stopPropagation()}>
                 <span className="ms-search-icon">
                   <SvgIcon svgIcon="ica-magnifier" width={16} height={16} />
@@ -2805,6 +2839,464 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                     {opt.label}
                   </div>
                 ))}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  /* ============================================================
+     SearchableMultiSelect Component — multi-select with search
+  ============================================================ */
+  function SearchableMultiSelect({ value = [], onChange, options, placeholder, onAddNew, customOptions = [], onCustomOptionsChange }) {
+    const [open, setOpen] = useState(false);
+    const [search, setSearch] = useState('');
+    const [pos, setPos] = useState({});
+    const [addingNew, setAddingNew] = useState(false);
+    const [newCode, setNewCode] = useState('');
+    const [newDesc, setNewDesc] = useState('');
+    const [localCustomOptions, setLocalCustomOptions] = useState([]);
+    const wrapRef = useRef(null);
+
+    // Combine base options with custom options
+    const allOptions = [...options, ...(onCustomOptionsChange ? customOptions : localCustomOptions)];
+
+    const filtered = allOptions.filter(o =>
+      o.label.toLowerCase().includes(search.toLowerCase())
+    );
+
+    const selectedItems = value
+      .map(v => allOptions.find(o => o.value === v) || { value: v, label: v })
+      .filter(Boolean);
+
+    function toggle(val) {
+      onChange(value.includes(val) ? value.filter(v => v !== val) : [...value, val]);
+    }
+
+    function handleOpen() {
+      if (wrapRef.current) {
+        const rect = wrapRef.current.getBoundingClientRect();
+        const dropdownHeight = 320;
+        const spaceBelow = window.innerHeight - rect.bottom;
+        const spaceAbove = rect.top;
+        const openUpward = spaceBelow < dropdownHeight && spaceAbove > spaceBelow;
+        setPos({ 
+          top: openUpward ? null : rect.bottom + 2, 
+          bottom: openUpward ? (window.innerHeight - rect.top + 2) : null,
+          left: rect.left, 
+          width: Math.max(rect.width, 300),
+          openUpward 
+        });
+      }
+      setOpen(o => !o);
+    }
+
+    function handleClose() { 
+      setOpen(false); 
+      setSearch(''); 
+      setAddingNew(false);
+      setNewCode('');
+      setNewDesc('');
+    }
+
+    function handleAddNew() {
+      setAddingNew(true);
+      setNewCode(search.trim()); // Pre-fill with search text if any
+      setSearch('');
+    }
+
+    function handleAddNewCode() {
+      if (newCode.trim()) {
+        const codeValue = newCode.trim();
+        const codeLabel = newDesc.trim() ? `${codeValue} - ${newDesc.trim()}` : codeValue;
+        const newOption = { value: codeValue, label: codeLabel, isCustom: true };
+        
+        // Add to custom options
+        if (onCustomOptionsChange) {
+          onCustomOptionsChange([...customOptions, newOption]);
+        } else {
+          setLocalCustomOptions(prev => [...prev, newOption]);
+        }
+        
+        // Auto-select the new code
+        if (!value.includes(codeValue)) {
+          onChange([...value, codeValue]);
+        }
+        
+        setNewCode('');
+        setNewDesc('');
+        setAddingNew(false);
+      }
+    }
+
+    function handleCancelAdd() {
+      setAddingNew(false);
+      setNewCode('');
+      setNewDesc('');
+    }
+
+    return (
+      <div className="ms-wrap" ref={wrapRef}>
+        <div className={`ms-box${open ? ' ms-open' : ''}`} onClick={handleOpen} style={{ minHeight: 32 }}>
+          <span className="ms-value" style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {selectedItems.length > 0 
+              ? selectedItems.map(i => i.label).join(', ')
+              : <span className="ms-placeholder">{placeholder || 'Select…'}</span>
+            }
+          </span>
+          {selectedItems.length > 0 && (
+            <span style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minWidth: 20,
+              height: 20,
+              padding: '0 6px',
+              marginRight: 'var(--ica-spacing-8)',
+              borderRadius: 'var(--ica-border-radius-12)',
+              background: 'var(--ica-tertiary-opacity-hover)',
+              color: 'var(--ica-success-on-surface)',
+              fontSize: 'var(--font-size-12)',
+              fontWeight: 'var(--ica-font-weight-700)',
+            }}>
+              {selectedItems.length}
+            </span>
+          )}
+          <span className="ms-caret" style={{ marginLeft: 'auto', flexShrink: 0 }}>
+            <SvgIcon svgIcon="ica-caret-down" width={12} height={12} />
+          </span>
+        </div>
+        {open && (
+          <>
+            <div style={{ position:'fixed', inset:0, zIndex:498 }} onClick={handleClose} />
+            <div className="ms-list" style={{ position:'fixed', top: pos.openUpward ? 'auto' : pos.top, bottom: pos.openUpward ? pos.bottom : 'auto', left:pos.left, width:pos.width, zIndex:499, maxHeight:320 }}>
+              {addingNew ? (
+                /* Add New Code Form */
+                <div onClick={e => e.stopPropagation()} style={{ padding: 'var(--ica-spacing-12)' }}>
+                  <div style={{ fontSize: 'var(--font-size-13)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-color-on-app-surface)', marginBottom: 'var(--ica-spacing-12)' }}>
+                    Add Custom Code
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ica-spacing-10)' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-color-on-app-surface)', marginBottom: 'var(--ica-spacing-4)' }}>
+                        Code <span style={{ color: 'var(--ica-error)' }}>*</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="f-input"
+                        placeholder="e.g. 90834"
+                        value={newCode}
+                        autoFocus
+                        onChange={e => setNewCode(e.target.value)}
+                        style={{ width: '100%' }}
+                      />
+                      <div style={{ fontSize: 'var(--font-size-11)', color: 'var(--ica-secondary-active)', marginTop: 'var(--ica-spacing-4)' }}>
+                        Enter the CPT or HCPCS code
+                      </div>
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-color-on-app-surface)', marginBottom: 'var(--ica-spacing-4)' }}>
+                        Description
+                      </label>
+                      <input
+                        type="text"
+                        className="f-input"
+                        placeholder="e.g. Psychotherapy, 45 min"
+                        value={newDesc}
+                        onChange={e => setNewDesc(e.target.value)}
+                        style={{ width: '100%' }}
+                      />
+                      <div style={{ fontSize: 'var(--font-size-11)', color: 'var(--ica-secondary-active)', marginTop: 'var(--ica-spacing-4)' }}>
+                        Optional service description
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 'var(--ica-spacing-8)', justifyContent: 'flex-end', marginTop: 'var(--ica-spacing-4)' }}>
+                      <div onClick={handleCancelAdd} style={{ cursor: 'pointer' }}>
+                        <Button title="Cancel" themeColor="secondary" fillMode="outline" size="medium" />
+                      </div>
+                      <div onClick={() => newCode.trim() && handleAddNewCode()} style={{ cursor: newCode.trim() ? 'pointer' : 'not-allowed', opacity: newCode.trim() ? 1 : 0.5 }}>
+                        <Button title="Add Code" themeColor="primary" fillMode="solid" size="medium" />
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ marginTop: 'var(--ica-spacing-12)', paddingTop: 'var(--ica-spacing-12)', borderTop: '1px solid var(--ica-color-border)' }}>
+                    <span 
+                      onClick={handleCancelAdd}
+                      style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-primary)', cursor: 'pointer' }}
+                    >
+                      ← Back to list
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                /* Normal Search + Options View */
+                <>
+                  <div className="ms-search" onClick={e => e.stopPropagation()}>
+                    <span className="ms-search-icon">
+                      <SvgIcon svgIcon="ica-magnifier" width={16} height={16} />
+                    </span>
+                    <input
+                      className="ms-search-input"
+                      type="text"
+                      placeholder="Search…"
+                      value={search}
+                      autoFocus
+                      onChange={e => setSearch(e.target.value)}
+                    />
+                  </div>
+                  <div className="ms-options">
+                    {filtered.length === 0 ? (
+                      <div style={{ padding:'var(--ica-spacing-10) var(--ica-spacing-12)', fontSize:'var(--font-size-12)', color:'var(--ica-secondary-active)' }}>
+                        No results
+                      </div>
+                    ) : filtered.map(opt => (
+                      <label
+                        key={opt.value}
+                        className={`ms-item${value.includes(opt.value) ? ' ms-selected' : ''}`}
+                        onClick={e => e.stopPropagation()}
+                        style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)', cursor: 'pointer' }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={value.includes(opt.value)}
+                          onChange={() => toggle(opt.value)}
+                          style={{ width: 16, height: 16, accentColor: 'var(--ica-tertiary)', cursor: 'pointer', flexShrink: 0 }}
+                        />
+                        {opt.label}
+                      </label>
+                    ))}
+                  </div>
+                  {onAddNew && (
+                    <div 
+                      onClick={handleAddNew}
+                      style={{ 
+                        padding: 'var(--ica-spacing-10) var(--ica-spacing-12)', 
+                        borderTop: '1px solid var(--ica-color-border)',
+                        fontSize: 'var(--font-size-12)', 
+                        color: 'var(--ica-primary)', 
+                        cursor: 'pointer',
+                      }}
+                    >
+                      + Add custom code
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  /* ============================================================
+     DropdownWithAddNew — dropdown that can switch to free text input
+     Pattern: dropdown with "Not listed?" link, free text with "Choose from list" link
+  ============================================================ */
+  function DropdownWithAddNew({ value, onChange, options, placeholder, label, showListLink = true, forceDown = false }) {
+    const [addMode, setAddMode] = useState(false);
+    const [customValue, setCustomValue] = useState('');
+    const [open, setOpen] = useState(false);
+    const [search, setSearch] = useState('');
+    const [pos, setPos] = useState({});
+    const wrapRef = useRef(null);
+
+    // Check if current value is not in options (custom value)
+    const isCustom = value && !options.find(o => o.value === value && o.value !== '_new');
+    const inFreeTextMode = addMode || isCustom;
+
+    // Filter options (exclude _new from display)
+    const displayOptions = options.filter(o => o.value !== '_new');
+    const filtered = displayOptions.filter(o =>
+      o.label.toLowerCase().includes(search.toLowerCase())
+    );
+    const selected = displayOptions.find(o => o.value === value);
+
+    function handleOpen() {
+      if (wrapRef.current) {
+        const rect = wrapRef.current.getBoundingClientRect();
+        const dropdownHeight = 320; // maxHeight of dropdown
+        const spaceBelow = window.innerHeight - rect.bottom;
+        const spaceAbove = rect.top;
+        
+        // If forceDown is true, always open downward; otherwise use smart positioning
+        const openUpward = forceDown ? false : (spaceBelow < dropdownHeight && spaceAbove > spaceBelow);
+        
+        setPos({ 
+          top: openUpward ? null : rect.bottom + 2, 
+          bottom: openUpward ? (window.innerHeight - rect.top + 2) : null,
+          left: rect.left, 
+          width: Math.max(rect.width, 280),
+          openUpward 
+        });
+      }
+      setOpen(true);
+      setSearch('');
+    }
+
+    function handleClose() { setOpen(false); setSearch(''); }
+
+    function handleSelect(v) {
+      onChange(v);
+      setAddMode(false);
+      handleClose();
+    }
+
+    function switchToFreeText() {
+      setAddMode(true);
+      setCustomValue('');
+      handleClose();
+    }
+
+    function switchToList() {
+      setAddMode(false);
+      onChange('');
+    }
+
+    // Free text mode - link above field (absolute), X to clear inside
+    if (inFreeTextMode) {
+      return (
+        <div className="ms-wrap" ref={wrapRef} style={{ position: 'relative' }}>
+          <span
+            onClick={switchToList}
+            style={{
+              position: 'absolute',
+              right: 0,
+              top: -18,
+              fontSize: 'var(--font-size-12)',
+              color: 'var(--ica-primary)',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Choose from list
+          </span>
+          <div style={{ position: 'relative' }}>
+            <input
+              type="text"
+              className="f-input"
+              value={addMode ? customValue : value}
+              onChange={e => {
+                if (addMode) {
+                  setCustomValue(e.target.value);
+                } else {
+                  onChange(e.target.value);
+                }
+              }}
+              onBlur={() => {
+                if (addMode && customValue.trim()) {
+                  onChange(customValue.trim());
+                  setAddMode(false);
+                }
+              }}
+              placeholder={placeholder || 'Type a custom value...'}
+              autoFocus={addMode}
+              style={{ paddingRight: 32 }}
+            />
+            {(addMode ? customValue : value) && (
+              <span
+                onClick={() => {
+                  if (addMode) {
+                    setCustomValue('');
+                  } else {
+                    onChange('');
+                  }
+                }}
+                style={{
+                  position: 'absolute',
+                  right: 10,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  width: 18,
+                  height: 18,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: '50%',
+                  background: 'var(--ica-secondary-subtle)',
+                  color: 'var(--ica-secondary-active)',
+                  fontSize: 'var(--font-size-12)',
+                  cursor: 'pointer',
+                  lineHeight: 1,
+                }}
+              >
+                ×
+              </span>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // Dropdown mode
+    return (
+      <div className="ms-wrap" ref={wrapRef}>
+        <div className={`ms-box${open ? ' ms-open' : ''}`} onClick={handleOpen}>
+          <span style={{ marginRight: 'var(--ica-spacing-8)', color: 'var(--ica-secondary-active)', display: 'flex', alignItems: 'center' }}>
+            <SvgIcon svgIcon="ica-magnifier" width={14} height={14} />
+          </span>
+          <span className="ms-value" style={{ flex: 1 }}>
+            {selected ? selected.label : <span className="ms-placeholder">{placeholder || 'Search or type...'}</span>}
+          </span>
+          <span className="ms-caret">
+            <SvgIcon svgIcon="ica-caret-down" width={12} height={12} />
+          </span>
+        </div>
+        {open && (
+          <>
+            <div style={{ position:'fixed', inset:0, zIndex:498 }} onClick={handleClose} />
+            <div className="ms-list" style={{ 
+              position:'fixed', 
+              top: pos.openUpward ? 'auto' : pos.top, 
+              bottom: pos.openUpward ? pos.bottom : 'auto',
+              left: pos.left, 
+              width: pos.width, 
+              zIndex: 499, 
+              maxHeight: 320 
+            }}>
+              <div className="ms-search" onClick={e => e.stopPropagation()}>
+                <span className="ms-search-icon">
+                  <SvgIcon svgIcon="ica-magnifier" width={16} height={16} />
+                </span>
+                <input
+                  className="ms-search-input"
+                  type="text"
+                  placeholder="Search or type..."
+                  value={search}
+                  autoFocus
+                  onChange={e => setSearch(e.target.value)}
+                />
+              </div>
+              <div className="ms-options">
+                {filtered.length === 0 ? (
+                  <div style={{ padding:'var(--ica-spacing-10) var(--ica-spacing-12)', fontSize:'var(--font-size-12)', color:'var(--ica-secondary-active)' }}>
+                    No results
+                  </div>
+                ) : filtered.map(opt => (
+                  <div
+                    key={opt.value}
+                    className={`ms-item${value === opt.value ? ' ms-selected' : ''}`}
+                    onClick={() => handleSelect(opt.value)}
+                  >
+                    {opt.label}
+                  </div>
+                ))}
+              </div>
+              {/* Not listed link */}
+              <div
+                onClick={switchToFreeText}
+                style={{
+                  padding: 'var(--ica-spacing-10) var(--ica-spacing-12)',
+                  borderTop: '1px solid var(--ica-color-border)',
+                  fontSize: 'var(--font-size-13)',
+                  color: 'var(--ica-primary)',
+                  cursor: 'pointer',
+                  background: 'var(--ica-color-app-surface)',
+                }}
+              >
+                Not listed? Type a custom value.
               </div>
             </div>
           </>
@@ -3933,12 +4425,194 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   }
 
   /* ============================================================
+     FormTreePicker - Expandable category tree for selecting forms
+  ============================================================ */
+  function FormTreePicker({ value = [], onChange, categories }) {
+    const [expanded, setExpanded] = useState({});
+    const [open, setOpen] = useState(false);
+
+    const toggleCategory = (catName) => {
+      setExpanded(e => ({ ...e, [catName]: !e[catName] }));
+    };
+
+    const toggleForm = (formValue) => {
+      onChange(value.includes(formValue) 
+        ? value.filter(v => v !== formValue) 
+        : [...value, formValue]
+      );
+    };
+
+    const selectedLabels = value.map(v => {
+      for (const cat of categories) {
+        const found = cat.forms.find(f => f.value === v);
+        if (found) return found.label;
+      }
+      return v;
+    });
+
+    return (
+      <div style={{ position: 'relative' }}>
+        {/* Trigger box */}
+        <div 
+          onClick={() => setOpen(!open)}
+          className={`ss-box${open ? ' ss-open' : ''}`}
+          style={{ cursor: 'pointer' }}
+        >
+          <span className="ss-value" style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {selectedLabels.length > 0 
+              ? selectedLabels.join(', ')
+              : <span className="ss-placeholder">Select forms and assessments...</span>
+            }
+          </span>
+          {selectedLabels.length > 0 && (
+            <span style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minWidth: 20,
+              height: 20,
+              padding: '0 6px',
+              marginRight: 'var(--ica-spacing-8)',
+              borderRadius: 'var(--ica-border-radius-12)',
+              background: 'var(--ica-tertiary-opacity-hover)',
+              color: 'var(--ica-success-on-surface)',
+              fontSize: 'var(--font-size-12)',
+              fontWeight: 'var(--ica-font-weight-700)',
+            }}>
+              {selectedLabels.length}
+            </span>
+          )}
+          <span className="ss-caret">
+            <SvgIcon svgIcon="ica-caret-down" width={12} height={12} />
+          </span>
+        </div>
+
+        {/* Dropdown panel */}
+        {open && (
+          <>
+            <div style={{ position: 'fixed', inset: 0, zIndex: 498 }} onClick={() => setOpen(false)} />
+            <div style={{
+              position: 'absolute',
+              top: '100%',
+              left: 0,
+              right: 0,
+              marginTop: 2,
+              background: 'var(--ica-color-app-surface)',
+              border: '1px solid var(--ica-color-border)',
+              borderRadius: 'var(--ica-border-radius-8)',
+              boxShadow: '0 4px 16px rgba(0,0,0,.12)',
+              zIndex: 499,
+              maxHeight: 320,
+              overflow: 'auto',
+            }}>
+              {/* Header */}
+              <div style={{
+                padding: 'var(--ica-spacing-10) var(--ica-spacing-12)',
+                borderBottom: '1px solid var(--ica-color-border)',
+                fontSize: 'var(--font-size-13)',
+                fontWeight: 'var(--ica-font-weight-700)',
+                color: 'var(--ica-color-on-app-surface)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 'var(--ica-spacing-6)',
+              }}>
+                <span style={{ cursor: 'pointer', color: 'var(--ica-primary)' }} onClick={() => setOpen(false)}>‹</span>
+                Select Forms and Assessments
+              </div>
+
+              {/* Categories */}
+              {categories.map(cat => (
+                <div key={cat.name}>
+                  {/* Category header */}
+                  <div 
+                    onClick={() => toggleCategory(cat.name)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 'var(--ica-spacing-8)',
+                      padding: 'var(--ica-spacing-10) var(--ica-spacing-12)',
+                      cursor: 'pointer',
+                      background: expanded[cat.name] ? 'var(--ica-secondary-subtle)' : 'transparent',
+                      borderBottom: '1px solid var(--ica-color-border-alt)',
+                      fontSize: 'var(--font-size-13)',
+                      fontWeight: 'var(--ica-font-weight-500)',
+                    }}
+                  >
+                    <span style={{ 
+                      transform: expanded[cat.name] ? 'rotate(90deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.15s',
+                      fontSize: 10,
+                      color: 'var(--ica-secondary-active)',
+                    }}>▶</span>
+                    {cat.name}
+                    <span style={{ 
+                      marginLeft: 'auto', 
+                      fontSize: 'var(--font-size-11)', 
+                      color: 'var(--ica-secondary-active)' 
+                    }}>
+                      {cat.forms.filter(f => value.includes(f.value)).length}/{cat.forms.length}
+                    </span>
+                  </div>
+
+                  {/* Forms in category */}
+                  {expanded[cat.name] && (
+                    <div style={{ background: 'var(--ica-color-app-surface)' }}>
+                      {cat.forms.map(form => {
+                        const isSelected = value.includes(form.value);
+                        return (
+                          <label
+                            key={form.value}
+                            onClick={(e) => { e.stopPropagation(); toggleForm(form.value); }}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 'var(--ica-spacing-8)',
+                              padding: 'var(--ica-spacing-8) var(--ica-spacing-12) var(--ica-spacing-8) var(--ica-spacing-28)',
+                              cursor: 'pointer',
+                              background: isSelected ? 'var(--ica-tertiary-opacity-hover)' : 'transparent',
+                              fontSize: 'var(--font-size-13)',
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => {}}
+                              style={{ width: 16, height: 16, accentColor: 'var(--ica-tertiary)', cursor: 'pointer' }}
+                            />
+                            {form.label}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {/* Footer */}
+              <div style={{
+                padding: 'var(--ica-spacing-10) var(--ica-spacing-12)',
+                borderTop: '1px solid var(--ica-color-border)',
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: 'var(--ica-spacing-8)',
+              }}>
+                <div onClick={() => setOpen(false)} style={{ cursor: 'pointer' }}>
+                  <Button title="Done" themeColor="primary" fillMode="solid" size="medium" />
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  /* ============================================================
      Program Setup Wizard - Matching PRP Workflow
      7 Steps: Identity → POS & Codes → Clocks → Rules → Rates → Artifacts → Review
   ============================================================ */
   function ProgramSetupWizard({ onClose, onComplete }) {
     const [step, setStep] = useState(1);
-    const [lastSavedStep, setLastSavedStep] = useState(0); // Track auto-save progress
     const [form, setForm] = useState({
       // Step 1: Identity (with template dropdown)
       template: 'mdprp',
@@ -3983,6 +4657,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       // Step 6: Artifacts & Consents
       noteTypes: ['Complete Evaluation (PRP)', 'Treatment plan', 'Plan review', 'PRP encounter', 'Monthly progress summary', 'Coordination of care note', 'Discharge summary'],
       forms: ['DLA-20 (adult)', 'DLA-20 Youth', 'Consent to treat', 'PRP program consent', 'Release to treating provider', 'Request for PRP'],
+      // Go-Sessions tablet intake package
+      intakePackageForms: ['Consent to treat', 'PRP program consent', 'Release to treating provider', 'DLA-20 (adult)'],
       // Form packages for enrollment
       enrollmentPackage: 'prp-intake',
       formPackages: [
@@ -4000,17 +4676,14 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       attested: false,
     });
 
-    // Auto-save when moving to next step
+    // Navigate to step
     function goToStep(newStep) {
-      if (newStep > step) {
-        setLastSavedStep(Math.max(lastSavedStep, step));
-      }
       setStep(newStep);
     }
 
     const STEPS = [
       { num: 1, label: 'Identity' },
-      { num: 2, label: 'POS & Codes' },
+      { num: 2, label: 'Codes' },
       { num: 3, label: 'Clocks' },
       { num: 4, label: 'Rules' },
       { num: 5, label: 'Rates' },
@@ -4037,6 +4710,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       { value: 'ohiorise', label: 'OhioRISE (Aetna)' },
       { value: 'alliance-nc', label: 'Alliance Health (NC Tailored Plan)' },
       { value: 'bcbs', label: 'Blue Cross Blue Shield' },
+      { value: '_new', label: '+ Add new payer...' },
     ];
 
     const modifierSourceOptions = [
@@ -4048,13 +4722,149 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     ];
 
     const posOptions = [
-      { value: '11', label: '11 Office' },
-      { value: '12', label: '12 Home' },
-      { value: '15', label: '15 Mobile unit (PRP offsite)' },
-      { value: '49', label: '49 Independent clinic (PRP blended)' },
-      { value: '52', label: '52 Psychiatric facility, partial (PRP onsite)' },
-      { value: '53', label: '53 Community mental health center' },
+      { value: '01', label: '01 - Pharmacy' },
+      { value: '02', label: '02 - Telehealth Provided Other than in Patient\'s Home' },
+      { value: '03', label: '03 - School' },
+      { value: '04', label: '04 - Homeless Shelter' },
+      { value: '05', label: '05 - Indian Health Service Free-standing Facility' },
+      { value: '06', label: '06 - Indian Health Service Provider-based Facility' },
+      { value: '07', label: '07 - Tribal 638 Free-standing Facility' },
+      { value: '08', label: '08 - Tribal 638 Provider-based Facility' },
+      { value: '09', label: '09 - Prison - Correctional Facility' },
+      { value: '10', label: '10 - Telehealth Provided in Patient\'s Home' },
+      { value: '11', label: '11 - Office' },
+      { value: '12', label: '12 - Home' },
+      { value: '13', label: '13 - Assisted Living Facility' },
+      { value: '14', label: '14 - Group Home' },
+      { value: '15', label: '15 - Mobile Unit' },
+      { value: '16', label: '16 - Temporary Lodging' },
+      { value: '17', label: '17 - Walk-in Retail Health Clinic' },
+      { value: '18', label: '18 - Place of Employment - Worksite' },
+      { value: '19', label: '19 - Off Campus-Outpatient Hospital' },
+      { value: '20', label: '20 - Urgent Care Facility' },
+      { value: '21', label: '21 - Inpatient Hospital' },
+      { value: '22', label: '22 - Outpatient Hospital' },
+      { value: '23', label: '23 - Emergency Room - Hospital' },
+      { value: '24', label: '24 - Ambulatory Surgical Center' },
+      { value: '25', label: '25 - Birthing Center' },
+      { value: '26', label: '26 - Military Treatment Facility' },
+      { value: '31', label: '31 - Skilled Nursing Facility' },
+      { value: '32', label: '32 - Nursing Facility' },
+      { value: '33', label: '33 - Custodial Care Facility' },
+      { value: '34', label: '34 - Hospice' },
+      { value: '41', label: '41 - Ambulance - Land' },
+      { value: '42', label: '42 - Ambulance - Air or Water' },
+      { value: '49', label: '49 - Independent Clinic' },
+      { value: '50', label: '50 - Federally Qualified Health Center (FQHC)' },
+      { value: '51', label: '51 - Inpatient Psychiatric Facility' },
+      { value: '52', label: '52 - Psychiatric Facility - Partial Hospitalization' },
+      { value: '53', label: '53 - Community Mental(Behavioral) Health Center' },
+      { value: '54', label: '54 - Intermediate Care Facility/ Individuals with Intellectual Disabilities' },
+      { value: '55', label: '55 - Residential Substance Abuse Treatment Facility' },
+      { value: '56', label: '56 - Psychiatric Residential Treatment Center' },
+      { value: '57', label: '57 - Non-residential Substance Abuse Treatment Facility' },
+      { value: '58', label: '58 - Non-residential Opioid Treatment Facility' },
+      { value: '60', label: '60 - Mass Immunization Center' },
+      { value: '61', label: '61 - Comprehensive Inpatient Rehabilitation Facility' },
+      { value: '62', label: '62 - Comprehensive Outpatient Rehabilitation Facility' },
+      { value: '65', label: '65 - End-Stage Renal Disease Treatment Facility' },
+      { value: '71', label: '71 - Public Health Clinic' },
+      { value: '72', label: '72 - Rural Health Clinic' },
+      { value: '81', label: '81 - Independent Laboratory' },
+      { value: '84', label: '84 - Ohio Community Mental Health Center' },
+      { value: '99', label: '99 - Other Place of Service not identified above' },
     ];
+
+    // Practice billing identities (from settings)
+    const practiceNpiOptions = [
+      { value: '1467582943', label: '1467582943 — Annapolis Main Office' },
+      { value: '9876543210', label: '9876543210 — Glen Burnie Satellite' },
+      { value: '1234567890', label: '1234567890 — Baltimore Downtown' },
+      { value: '_new', label: '+ Add new NPI...' },
+    ];
+
+    const practiceMaOptions = [
+      { value: 'MA00412789', label: 'MA00412789 — Annapolis Main Office' },
+      { value: 'MA00567234', label: 'MA00567234 — Glen Burnie Satellite' },
+      { value: '_new', label: '+ Add new MA Number...' },
+    ];
+
+    // Available service codes (from practice settings)
+    const availableServiceCodes = [
+      { value: 'H0002-HA', label: 'H0002-HA - Rehabilitation assessment (HA)' },
+      { value: 'H0002-HB', label: 'H0002-HB - Rehabilitation assessment (HB)' },
+      { value: 'H2016', label: 'H2016 - Comprehensive community support services' },
+      { value: 'H2017', label: 'H2017 - Psychosocial rehabilitation services' },
+      { value: 'H2018', label: 'H2018 - Psychosocial rehabilitation (monthly)' },
+      { value: 'H0036', label: 'H0036 - Community psychiatric supportive treatment' },
+      { value: '90837', label: '90837 - Psychotherapy, 60 minutes' },
+      { value: '90834', label: '90834 - Psychotherapy, 45 minutes' },
+      { value: '90832', label: '90832 - Psychotherapy, 30 minutes' },
+      { value: '90847', label: '90847 - Family psychotherapy with patient' },
+      { value: '90889-HG', label: '90889-HG - Psychiatric discharge summary' },
+      { value: '99213', label: '99213 - Office/outpatient visit, established' },
+      { value: '99214', label: '99214 - Office/outpatient visit, established (moderate)' },
+      { value: '00000', label: '00000 - Custom code' },
+    ];
+
+    // Available note types (from practice settings)
+    const availableNoteTypes = [
+      { value: 'Complete Evaluation (PRP)', label: 'Complete Evaluation (PRP)' },
+      { value: 'Treatment plan', label: 'Treatment plan' },
+      { value: 'Plan review', label: 'Plan review' },
+      { value: 'PRP encounter', label: 'PRP encounter' },
+      { value: 'Monthly progress summary', label: 'Monthly progress summary' },
+      { value: 'Coordination of care note', label: 'Coordination of care note' },
+      { value: 'Discharge summary', label: 'Discharge summary' },
+      { value: 'Progress note', label: 'Progress note' },
+      { value: 'Initial assessment', label: 'Initial assessment' },
+      { value: 'Psychiatric evaluation', label: 'Psychiatric evaluation' },
+      { value: 'Group therapy note', label: 'Group therapy note' },
+      { value: 'Case management note', label: 'Case management note' },
+      { value: 'Crisis intervention note', label: 'Crisis intervention note' },
+    ];
+
+    // Available forms organized by category (from practice settings)
+    const formCategories = [
+      {
+        name: 'Clinician Rated Assessments',
+        forms: [
+          { value: 'DLA-20 (adult)', label: 'DLA-20 (adult)' },
+          { value: 'DLA-20 Youth', label: 'DLA-20 Youth' },
+          { value: 'PHQ-9', label: 'PHQ-9' },
+          { value: 'GAD-7', label: 'GAD-7' },
+          { value: 'Columbia Suicide Severity Rating', label: 'Columbia Suicide Severity Rating' },
+        ]
+      },
+      {
+        name: 'Consents',
+        forms: [
+          { value: 'Consent to treat', label: 'Consent to treat' },
+          { value: 'PRP program consent', label: 'PRP program consent' },
+          { value: 'Release to treating provider', label: 'Release to treating provider' },
+          { value: 'HIPAA Authorization', label: 'HIPAA Authorization' },
+          { value: 'Notice of Privacy Practices', label: 'Notice of Privacy Practices' },
+          { value: 'Acknowledgment of Rights', label: 'Acknowledgment of Rights' },
+          { value: 'Financial Agreement', label: 'Financial Agreement' },
+        ]
+      },
+      {
+        name: 'Custom Forms',
+        forms: [
+          { value: 'Request for PRP', label: 'Request for PRP' },
+        ]
+      },
+      {
+        name: 'Packages',
+        forms: [
+          { value: 'PRP Intake Package', label: 'PRP Intake Package' },
+          { value: 'Standard Intake Package', label: 'Standard Intake Package' },
+        ]
+      },
+    ];
+
+    // Flatten for backward compatibility
+    const availableForms = formCategories.flatMap(cat => cat.forms);
 
     const clockAnchorOptions = [
       'Intake date', 'Enrollment start', 'First note of a type', 'Last note of a type',
@@ -4117,25 +4927,16 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-10)' }}>
                 <div className="wizard-title">Configure New Program</div>
-                {lastSavedStep > 0 && (
-                  <span style={{
-                    padding: '3px 10px',
-                    borderRadius: '999px',
-                    fontSize: 'var(--font-size-11)',
-                    fontWeight: 'var(--ica-font-weight-500)',
-                    background: 'var(--ica-success-subtle)',
-                    color: 'var(--ica-success-on-surface)',
-                    border: '1px solid var(--ica-success)',
-                  }}>
-                    Draft saved through step {lastSavedStep}
-                  </span>
-                )}
               </div>
               <div className="wizard-subtitle">
                 Templates are starting points only. The agency reviews, edits and attests to every value.
               </div>
             </div>
-            <div className="wizard-close" onClick={onClose}>
+            <div className="wizard-close" onClick={() => {
+              if (window.confirm('You have unsaved changes. Are you sure you want to exit?')) {
+                onClose();
+              }
+            }}>
               <SvgIcon svgIcon="ica-x" width={18} height={18} />
             </div>
           </div>
@@ -4143,12 +4944,13 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           {/* Steps Indicator */}
           <div className="wizard-steps">
             {STEPS.map((s, i) => (
-              <React.Fragment key={s.num}>
-                <div
-                  className={`wizard-step ${step === s.num ? 'active' : ''} ${step > s.num ? 'completed' : ''}`}
-                  onClick={() => step > s.num && setStep(s.num)}
-                  style={{ cursor: step > s.num ? 'pointer' : 'default' }}
-                >
+              <div
+                key={s.num}
+                className={`wizard-step ${step === s.num ? 'active' : ''} ${step > s.num ? 'completed' : ''}`}
+                onClick={() => step > s.num && setStep(s.num)}
+                style={{ cursor: step > s.num ? 'pointer' : 'default' }}
+              >
+                <div className="wizard-step-circle-wrap">
                   <div className="wizard-step-num">
                     {step > s.num ? <SvgIcon svgIcon="ica-checkmark" width={12} height={12} color="white" /> : s.num}
                   </div>
@@ -4157,7 +4959,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 {i < STEPS.length - 1 && (
                   <div className={`wizard-step-connector ${step > s.num ? 'completed' : ''}`} />
                 )}
-              </React.Fragment>
+              </div>
             ))}
           </div>
 
@@ -4178,10 +4980,38 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                     <label className="field-label">Start from template</label>
                     <SingleSelect
                       value={form.template}
-                      onChange={v => setForm(f => ({ ...f, template: v }))}
+                      onChange={v => {
+                        // When selecting "blank", wipe all configurable fields but keep billing identities
+                        if (v === 'blank') {
+                          setForm(f => ({
+                            ...f,
+                            template: v,
+                            name: '',
+                            billingEngine: '',
+                            modifierSource: '',
+                            payer: '',
+                            posOverrides: { onsite: '', offsite: '' },
+                            codes: [],
+                            clocks: [],
+                            rules: [],
+                            rates: [],
+                            noteTypes: [],
+                            forms: [],
+                            consents: [],
+                            intakePackageForms: [],
+                            // Keep billing identities (NPI, MA) - these are practice config
+                          }));
+                        } else {
+                          setForm(f => ({ ...f, template: v }));
+                        }
+                      }}
                       options={templateOptions}
                     />
-                    <div className="field-hint">Pre-fills configuration from payer guidance</div>
+                    <div className="field-hint">
+                      {form.template === 'blank' 
+                        ? 'Starting fresh—configure everything from scratch' 
+                        : 'Pre-fills configuration from payer guidance'}
+                    </div>
                   </div>
                   <div className="field">
                     <label className="field-label">Program Name <span className="field-required">*</span></label>
@@ -4190,6 +5020,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                       className="f-input"
                       value={form.name}
                       onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+                      placeholder={form.template === 'blank' ? 'Enter program name...' : ''}
                     />
                     <div className="field-hint">Free text</div>
                   </div>
@@ -4216,52 +5047,82 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                   </div>
                 </div>
 
-                <div className="field-row">
-                  <div className="field">
-                    <label className="field-label">Billing NPI <span className="field-required">*</span></label>
-                    <input
-                      type="text"
-                      className="f-input"
-                      value={form.billingNpi}
-                      onChange={e => setForm(f => ({ ...f, billingNpi: e.target.value }))}
-                      placeholder="e.g., 1467xxxxxx"
-                    />
-                    <div className="field-hint">From practice billing identities</div>
+                <div>
+                  <div style={{ fontSize: 'var(--font-size-13)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-10)', color: 'var(--ica-secondary-active)' }}>
+                    Billing Identity
                   </div>
-                  <div className="field">
-                    <label className="field-label">MA Number</label>
-                    <input
-                      type="text"
-                      className="f-input"
-                      value={form.billingMa}
-                      onChange={e => setForm(f => ({ ...f, billingMa: e.target.value }))}
-                      placeholder="e.g., MA 00412xx"
-                    />
-                    <div className="field-hint">From practice billing identities</div>
+
+                  <div className="field-row">
+                    <div className="field">
+                      <label className="field-label">Billing NPI <span className="field-required">*</span></label>
+                      <DropdownWithAddNew
+                        value={form.billingNpi}
+                        onChange={v => setForm(f => ({ ...f, billingNpi: v }))}
+                        options={practiceNpiOptions}
+                        placeholder="Enter NPI..."
+                        forceDown={true}
+                      />
+                      <div className="field-hint">
+                        From practice billing identities
+                        <span 
+                          onClick={() => alert('Would navigate to: Settings → Practice Information → Billing Identities')}
+                          title="Manage in Practice Settings"
+                          style={{ marginLeft: 'var(--ica-spacing-4)', cursor: 'pointer', color: 'var(--ica-primary)', display: 'inline-flex', verticalAlign: 'middle' }}
+                        >
+                          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" style={{ display: 'block' }}>
+                            <path d="M4.5 2H2.5C1.95 2 1.5 2.45 1.5 3V9.5C1.5 10.05 1.95 10.5 2.5 10.5H9C9.55 10.5 10 10.05 10 9.5V7.5M7 1.5H10.5M10.5 1.5V5M10.5 1.5L5 7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
+                        </span>
+                      </div>
+                    </div>
+                    <div className="field">
+                      <label className="field-label">MA Number</label>
+                      <DropdownWithAddNew
+                        value={form.billingMa}
+                        onChange={v => setForm(f => ({ ...f, billingMa: v }))}
+                        options={practiceMaOptions}
+                        placeholder="Enter MA Number..."
+                        forceDown={true}
+                      />
+                      <div className="field-hint">
+                        From practice billing identities
+                        <span 
+                          onClick={() => alert('Would navigate to: Settings → Practice Information → Billing Identities')}
+                          title="Manage in Practice Settings"
+                          style={{ marginLeft: 'var(--ica-spacing-4)', cursor: 'pointer', color: 'var(--ica-primary)', display: 'inline-flex', verticalAlign: 'middle' }}
+                        >
+                          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" style={{ display: 'block' }}>
+                            <path d="M4.5 2H2.5C1.95 2 1.5 2.45 1.5 3V9.5C1.5 10.05 1.95 10.5 2.5 10.5H9C9.55 10.5 10 10.05 10 9.5V7.5M7 1.5H10.5M10.5 1.5V5M10.5 1.5L5 7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
                 <div className="field-row">
                   <div className="field">
                     <label className="field-label">Payer Profile</label>
-                    <SingleSelect
+                    <DropdownWithAddNew
                       value={form.payer}
                       onChange={v => setForm(f => ({ ...f, payer: v }))}
                       options={payerOptions}
+                      placeholder="Enter payer name..."
                     />
-                    <div className="field-hint">From insurance companies / clearinghouse_payers</div>
+                    <div className="field-hint">
+                      From insurance companies
+                      <span 
+                        onClick={() => alert('Would navigate to: Settings → Revenue Cycle → Insurance Companies')}
+                        title="Manage in Practice Settings"
+                        style={{ marginLeft: 'var(--ica-spacing-4)', cursor: 'pointer', color: 'var(--ica-primary)', display: 'inline-flex', verticalAlign: 'middle' }}
+                      >
+                        <svg width="10" height="10" viewBox="0 0 12 12" fill="none" style={{ display: 'block' }}>
+                          <path d="M4.5 2H2.5C1.95 2 1.5 2.45 1.5 3V9.5C1.5 10.05 1.95 10.5 2.5 10.5H9C9.55 10.5 10 10.05 10 9.5V7.5M7 1.5H10.5M10.5 1.5V5M10.5 1.5L5 7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                      </span>
+                    </div>
                   </div>
                   <div className="field" />
-                </div>
-
-                <div className="callout callout-info">
-                  <div className="callout-icon">
-                    <SvgIcon svgIcon="ica-info" width={16} height={16} />
-                  </div>
-                  <div className="callout-content">
-                    <div className="callout-title">Who owns what</div>
-                    ICANotes owns the rule types, engines and screens. The agency owns every value: codes, rates, clocks, rule parameters. Templates are suggestions with a source note, never locked content—liability for payer compliance stays with the licensed provider.
-                  </div>
                 </div>
               </>
             )}
@@ -4284,18 +5145,20 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                     <div className="field-row">
                       <div className="field">
                         <label className="field-label">Onsite POS</label>
-                        <SingleSelect
+                        <SearchableSelect
                           value={form.posOverrides.onsite}
                           onChange={v => setForm(f => ({ ...f, posOverrides: { ...f.posOverrides, onsite: v } }))}
                           options={posOptions}
+                          placeholder="Search POS codes..."
                         />
                       </div>
                       <div className="field">
                         <label className="field-label">Offsite POS</label>
-                        <SingleSelect
+                        <SearchableSelect
                           value={form.posOverrides.offsite}
                           onChange={v => setForm(f => ({ ...f, posOverrides: { ...f.posOverrides, offsite: v } }))}
                           options={posOptions}
+                          placeholder="Search POS codes..."
                         />
                       </div>
                     </div>
@@ -4373,43 +5236,38 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
                 <div className="field">
                   <label className="field-label">Codes This Program May Bill <span className="field-required">*</span></label>
-                  <div className="field-hint" style={{ marginBottom: 'var(--ica-spacing-8)' }}>From practice_service_codes. Maryland uses non-standard codes—you can add new ones below.</div>
-                  <div className="checklist-grid">
-                    {['H0002-HA', 'H0002-HB', 'H2016', 'H2018', '90889-HG', '00000', 'H0036', 'H2017', '90837'].map(code => (
-                      <div
-                        key={code}
-                        className={`checklist-tile ${form.codes.includes(code) ? 'selected' : ''}`}
-                        onClick={() => setForm(f => ({
-                          ...f,
-                          codes: f.codes.includes(code) ? f.codes.filter(c => c !== code) : [...f.codes, code]
-                        }))}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={form.codes.includes(code)}
-                          onChange={() => {}}
-                        />
-                        <div className="checklist-tile-content">
-                          <div className="checklist-tile-label">{code.replace('-', ' ')}</div>
-                        </div>
-                      </div>
-                    ))}
-                    {/* Add code tile */}
-                    <div
-                      className="checklist-tile"
-                      style={{ border: '2px dashed var(--ica-color-border)', background: 'transparent' }}
-                      onClick={() => {
-                        const newCode = prompt('Enter service code (e.g., H2019-HE):');
-                        if (newCode && newCode.trim()) {
-                          setForm(f => ({ ...f, codes: [...f.codes, newCode.trim().toUpperCase()] }));
-                        }
-                      }}
+                  <div className="field-hint" style={{ marginBottom: 'var(--ica-spacing-8)' }}>
+                    From practice service codes
+                    <span 
+                      onClick={() => alert('Would navigate to: Settings → Revenue Cycle → Service Codes')}
+                      title="Manage in Practice Settings"
+                      style={{ marginLeft: 'var(--ica-spacing-4)', cursor: 'pointer', color: 'var(--ica-primary)', display: 'inline-flex', verticalAlign: 'middle' }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', gap: 'var(--ica-spacing-6)', color: 'var(--ica-secondary-active)' }}>
-                        <span style={{ fontSize: 'var(--font-size-18)', lineHeight: 1 }}>+</span>
-                        <span style={{ fontSize: 'var(--font-size-12)' }}>Add code</span>
-                      </div>
-                    </div>
+                      <svg width="10" height="10" viewBox="0 0 12 12" fill="none" style={{ display: 'block' }}>
+                        <path d="M4.5 2H2.5C1.95 2 1.5 2.45 1.5 3V9.5C1.5 10.05 1.95 10.5 2.5 10.5H9C9.55 10.5 10 10.05 10 9.5V7.5M7 1.5H10.5M10.5 1.5V5M10.5 1.5L5 7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                  <SearchableMultiSelect
+                    value={form.codes}
+                    onChange={codes => setForm(f => ({ ...f, codes }))}
+                    options={availableServiceCodes}
+                    placeholder="Search service codes..."
+                    onAddNew={true}
+                  />
+                  <div style={{ marginTop: 'var(--ica-spacing-6)', fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>
+                    <a 
+                      href="#" 
+                      onClick={e => { e.preventDefault(); alert('Would navigate to: Settings → Revenue Cycle → Service Codes'); }}
+                      style={{ color: 'var(--ica-primary)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 'var(--ica-spacing-4)' }}
+                    >
+                      From practice service codes
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                      </svg>
+                    </a>
                   </div>
                 </div>
               </>
@@ -4421,105 +5279,154 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 <div>
                   <div className="wizard-section-title">Time-based Rules (Clocks)</div>
                   <div className="wizard-section-desc">
-                    A deadline counted from an event Plus already records. Each is an instance of the built-in Time-based rule type with values your agency picked; the template pre-filled some; nothing is locked.
+                    Define deadlines that count from events Plus already records.
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ica-spacing-12)' }}>
-                  {form.clocks.map((clock, i) => (
-                    <div key={i} style={{ border: '1px solid var(--ica-color-border)', borderRadius: 'var(--ica-border-radius-8)', padding: 'var(--ica-spacing-14)', background: 'var(--ica-color-app-surface)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--ica-spacing-10)' }}>
-                        <input
-                          type="text"
-                          className="f-input"
-                          value={clock.name}
-                          onChange={e => {
-                            const clocks = [...form.clocks];
-                            clocks[i] = { ...clocks[i], name: e.target.value };
-                            setForm(f => ({ ...f, clocks }));
-                          }}
-                          style={{ fontWeight: 'var(--ica-font-weight-700)', maxWidth: 300 }}
-                        />
-                        <button
-                          onClick={() => toggleClock(i)}
-                          style={{ border: 'none', background: 'none', color: 'var(--ica-error)', cursor: 'pointer', fontSize: 18 }}
-                        >×</button>
-                      </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--ica-spacing-8)', fontSize: 'var(--font-size-13)' }}>
-                        <span style={{ color: 'var(--ica-secondary-active)' }}>starts from</span>
-                        <select
-                          className="f-input"
-                          value={clock.from}
-                          onChange={e => {
-                            const clocks = [...form.clocks];
-                            clocks[i] = { ...clocks[i], from: e.target.value };
-                            setForm(f => ({ ...f, clocks }));
-                          }}
-                          style={{ width: 'auto' }}
-                        >
-                          {clockAnchorOptions.map(a => <option key={a} value={a}>{a}</option>)}
-                        </select>
-                        <span style={{ color: 'var(--ica-secondary-active)' }}>due in</span>
-                        <input
-                          type="number"
-                          className="f-input"
-                          value={clock.days || clock.months || 30}
-                          onChange={e => {
-                            const clocks = [...form.clocks];
-                            if (clock.months) {
-                              clocks[i] = { ...clocks[i], months: parseInt(e.target.value) };
-                            } else {
-                              clocks[i] = { ...clocks[i], days: parseInt(e.target.value) };
-                            }
-                            setForm(f => ({ ...f, clocks }));
-                          }}
-                          style={{ width: 60 }}
-                        />
-                        <span style={{ color: 'var(--ica-secondary-active)' }}>{clock.months ? 'months' : 'days'}</span>
-                        {(clock.daysMinor || clock.monthsMinor) && (
-                          <>
-                            <span style={{ color: 'var(--ica-secondary-active)' }}>(minors:</span>
+                <div className="grid-wrap">
+                  <table className="kgrid">
+                    <colgroup>
+                      <col style={{ width: '180px' }} />
+                      <col style={{ width: '200px' }} />
+                      <col style={{ width: '100px' }} />
+                      <col style={{ width: '90px' }} />
+                      <col />
+                      <col style={{ width: '40px' }} />
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th>Rule Name</th>
+                        <th>Starts From</th>
+                        <th>Due After</th>
+                        <th>Minors</th>
+                        <th>On Lapse</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {form.clocks.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="grid-empty">
+                            No rules yet. Click "+ Add rule" below.
+                          </td>
+                        </tr>
+                      ) : form.clocks.map((clock, i) => (
+                        <tr key={i}>
+                          <td>
                             <input
-                              type="number"
+                              type="text"
                               className="f-input"
-                              value={clock.daysMinor || clock.monthsMinor}
-                              style={{ width: 60 }}
-                              readOnly
+                              value={clock.name}
+                              placeholder="e.g., Treatment plan due"
+                              onChange={e => {
+                                const clocks = [...form.clocks];
+                                clocks[i] = { ...clocks[i], name: e.target.value };
+                                setForm(f => ({ ...f, clocks }));
+                              }}
+                              style={{ height: 32, fontSize: 'var(--font-size-13)' }}
                             />
-                            <span style={{ color: 'var(--ica-secondary-active)' }}>{clock.monthsMinor ? 'months)' : 'days)'}</span>
-                          </>
-                        )}
-                        <span style={{ color: 'var(--ica-secondary-active)' }}>when it lapses</span>
-                        <select
-                          className="f-input"
-                          value={clock.lapse}
-                          onChange={e => {
-                            const clocks = [...form.clocks];
-                            clocks[i] = { ...clocks[i], lapse: e.target.value };
-                            setForm(f => ({ ...f, clocks }));
-                          }}
-                          style={{ width: 'auto' }}
-                        >
-                          {lapseOptions.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
-                        </select>
-                        {clock.code && (
-                          <>
-                            <span style={{ color: 'var(--ica-secondary-active)' }}>for code</span>
-                            <span style={{ fontWeight: 'var(--ica-font-weight-700)' }}>{clock.code}</span>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                          </td>
+                          <td>
+                            <SingleSelect
+                              value={clock.from}
+                              onChange={v => {
+                                const clocks = [...form.clocks];
+                                clocks[i] = { ...clocks[i], from: v };
+                                setForm(f => ({ ...f, clocks }));
+                              }}
+                              options={clockAnchorOptions.map(a => ({ value: a, label: a }))}
+                            />
+                          </td>
+                          <td>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                              <input
+                                type="number"
+                                className="f-input"
+                                value={clock.days || 30}
+                                min={1}
+                                onChange={e => {
+                                  const clocks = [...form.clocks];
+                                  clocks[i] = { ...clocks[i], days: parseInt(e.target.value) || 1 };
+                                  setForm(f => ({ ...f, clocks }));
+                                }}
+                                style={{ width: 55, height: 32, fontSize: 'var(--font-size-13)', textAlign: 'center' }}
+                              />
+                              <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>d</span>
+                            </div>
+                          </td>
+                          <td>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                              <input
+                                type="number"
+                                className="f-input"
+                                value={clock.daysMinor || ''}
+                                placeholder="="
+                                min={1}
+                                onChange={e => {
+                                  const clocks = [...form.clocks];
+                                  clocks[i] = { ...clocks[i], daysMinor: e.target.value ? parseInt(e.target.value) : null };
+                                  setForm(f => ({ ...f, clocks }));
+                                }}
+                                style={{ width: 50, height: 32, fontSize: 'var(--font-size-13)', textAlign: 'center' }}
+                              />
+                              <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>d</span>
+                            </div>
+                          </td>
+                          <td>
+                            <SingleSelect
+                              value={clock.lapse}
+                              onChange={v => {
+                                const clocks = [...form.clocks];
+                                clocks[i] = { ...clocks[i], lapse: v };
+                                setForm(f => ({ ...f, clocks }));
+                              }}
+                              options={lapseOptions}
+                            />
+                          </td>
+                          <td style={{ textAlign: 'center' }}>
+                            <button
+                              onClick={() => {
+                                const clocks = form.clocks.filter((_, idx) => idx !== i);
+                                setForm(f => ({ ...f, clocks }));
+                              }}
+                              style={{ 
+                                border: 'none', 
+                                background: 'transparent', 
+                                color: 'var(--ica-secondary-active)', 
+                                cursor: 'pointer', 
+                                width: 24, 
+                                height: 24,
+                                fontSize: 18,
+                                borderRadius: 'var(--ica-border-radius-4)',
+                                lineHeight: 1
+                              }}
+                              title="Remove rule"
+                            >×</button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
 
                 <div style={{ marginTop: 'var(--ica-spacing-12)' }}>
-                  <div onClick={() => setForm(f => ({
-                    ...f,
-                    clocks: [...f.clocks, { name: 'New clock', from: 'Enrollment start', days: 30, lapse: 'Warn', code: null }]
-                  }))} style={{ cursor: 'pointer', display: 'inline-block' }}>
-                    <Button title="Add time-based rule" themeColor="secondary" fillMode="outline" size="medium" svgIcon="ica-plus" />
-                  </div>
+                  <span 
+                    onClick={() => setForm(f => ({
+                      ...f,
+                      clocks: [...f.clocks, { name: '', from: 'Enrollment start', days: 30, daysMinor: null, lapse: 'Warn', code: null }]
+                    }))} 
+                    style={{ 
+                      cursor: 'pointer', 
+                      color: 'var(--ica-primary)', 
+                      fontSize: 'var(--font-size-13)',
+                      fontWeight: 'var(--ica-font-weight-500)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 'var(--ica-spacing-6)'
+                    }}
+                  >
+                    <span style={{ fontSize: 16 }}>+</span> Add rule
+                  </span>
                 </div>
               </>
             )}
@@ -4534,79 +5441,91 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ica-spacing-10)' }}>
-                  {form.rules.map((rule, i) => (
-                    <div
-                      key={i}
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'auto 1fr',
-                        gap: 'var(--ica-spacing-12)',
-                        alignItems: 'start',
-                        padding: 'var(--ica-spacing-12)',
-                        border: '1px solid var(--ica-color-border)',
-                        borderRadius: 'var(--ica-border-radius-8)',
-                        background: rule.on ? 'var(--ica-color-app-surface)' : 'var(--ica-secondary-subtle)',
-                        opacity: rule.on ? 1 : 0.6,
+                {form.rules.length === 0 ? (
+                  <div style={{ 
+                    padding: 'var(--ica-spacing-24)', 
+                    textAlign: 'center', 
+                    background: 'var(--ica-secondary-subtle)', 
+                    borderRadius: 'var(--ica-border-radius-8)',
+                    border: '1px solid var(--ica-color-border)'
+                  }}>
+                    <div style={{ fontSize: 'var(--font-size-13)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-12)' }}>
+                      No conditional rules configured yet
+                    </div>
+                    <span 
+                      onClick={() => setForm(f => ({
+                        ...f,
+                        rules: [...f.rules, { type: 'auth', name: 'New rule', params: [], on: true }]
+                      }))} 
+                      style={{ 
+                        cursor: 'pointer', 
+                        color: 'var(--ica-primary)', 
+                        fontSize: 'var(--font-size-13)',
+                        fontWeight: 'var(--ica-font-weight-500)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 'var(--ica-spacing-6)'
                       }}
                     >
-                      <input
-                        type="checkbox"
-                        checked={rule.on}
-                        onChange={() => toggleRule(i)}
-                        style={{ width: 18, height: 18, accentColor: 'var(--ica-tertiary)', marginTop: 2 }}
-                      />
-                      <div>
-                        <div style={{ fontWeight: 'var(--ica-font-weight-700)', fontSize: 'var(--font-size-13)', marginBottom: 'var(--ica-spacing-4)' }}>
-                          {ruleTypeLabels[rule.type] || rule.type}
-                          <span style={{
-                            marginLeft: 'var(--ica-spacing-8)',
-                            padding: '1px 8px',
-                            borderRadius: 'var(--ica-border-radius-4)',
-                            fontSize: 'var(--font-size-11)',
-                            background: rule.type === 'field' ? 'var(--ica-info-subtle)' : 'var(--ica-primary-subtle)',
-                            color: rule.type === 'field' ? 'var(--ica-info-on-surface)' : 'var(--ica-primary-on-surface)',
-                            border: rule.type === 'field' ? '1px solid var(--ica-info)' : '1px solid var(--ica-primary)',
-                          }}>
-                            {rule.type === 'field' || rule.type === 'auth' ? 'payer_rules' : 'program rule'}
-                          </span>
-                        </div>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ica-spacing-6)' }}>
-                          {rule.params.map((p, j) => (
-                            <span key={j} style={{
-                              padding: '2px 8px',
+                      <span style={{ fontSize: 16 }}>+</span> Add rule
+                    </span>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ica-spacing-10)' }}>
+                    {form.rules.map((rule, i) => (
+                      <div
+                        key={i}
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'auto 1fr',
+                          gap: 'var(--ica-spacing-12)',
+                          alignItems: 'start',
+                          padding: 'var(--ica-spacing-12)',
+                          border: '1px solid var(--ica-color-border)',
+                          borderRadius: 'var(--ica-border-radius-8)',
+                          background: rule.on ? 'var(--ica-color-app-surface)' : 'var(--ica-secondary-subtle)',
+                          opacity: rule.on ? 1 : 0.6,
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={rule.on}
+                          onChange={() => toggleRule(i)}
+                          style={{ width: 18, height: 18, accentColor: 'var(--ica-tertiary)', marginTop: 2 }}
+                        />
+                        <div>
+                          <div style={{ fontWeight: 'var(--ica-font-weight-700)', fontSize: 'var(--font-size-13)', marginBottom: 'var(--ica-spacing-4)' }}>
+                            {ruleTypeLabels[rule.type] || rule.type}
+                            <span style={{
+                              marginLeft: 'var(--ica-spacing-8)',
+                              padding: '1px 8px',
                               borderRadius: 'var(--ica-border-radius-4)',
-                              fontSize: 'var(--font-size-12)',
-                              background: 'var(--ica-secondary-subtle)',
-                              border: '1px solid var(--ica-color-border)',
+                              fontSize: 'var(--font-size-11)',
+                              background: rule.type === 'field' ? 'var(--ica-info-subtle)' : 'var(--ica-primary-subtle)',
+                              color: rule.type === 'field' ? 'var(--ica-info-on-surface)' : 'var(--ica-primary-on-surface)',
+                              border: rule.type === 'field' ? '1px solid var(--ica-info)' : '1px solid var(--ica-primary)',
                             }}>
-                              {p}
+                              {rule.type === 'field' || rule.type === 'auth' ? 'payer_rules' : 'program rule'}
                             </span>
-                          ))}
+                          </div>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ica-spacing-6)' }}>
+                            {rule.params.map((p, j) => (
+                              <span key={j} style={{
+                                padding: '2px 8px',
+                                borderRadius: 'var(--ica-border-radius-4)',
+                                fontSize: 'var(--font-size-12)',
+                                background: 'var(--ica-secondary-subtle)',
+                                border: '1px solid var(--ica-color-border)',
+                              }}>
+                                {p}
+                              </span>
+                            ))}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="callout callout-info" style={{ marginTop: 'var(--ica-spacing-16)' }}>
-                  <div className="callout-icon">
-                    <SvgIcon svgIcon="ica-info" width={16} height={16} />
+                    ))}
                   </div>
-                  <div className="callout-content">
-                    Seven built-in rule types: Authorization, Claim field, Relationship constraint, Scope, Conflict, Required artifact, Time-based. The agency creates instances; ICANotes never ships locked payer rules.
-                  </div>
-                </div>
-
-                {/* Practice-level rules clarification */}
-                <div className="callout callout-warning" style={{ marginTop: 'var(--ica-spacing-10)' }}>
-                  <div className="callout-icon">
-                    <SvgIcon svgIcon="ica-info" width={16} height={16} />
-                  </div>
-                  <div className="callout-content">
-                    <strong>Practice-level vs. program-level:</strong> Some compliance rules exist at the practice level and apply across all programs (e.g., credential verification, supervision requirements). Those are configured in <strong>Settings → Practice Rules</strong>, not here. This wizard only shows rules scoped to this specific program.
-                  </div>
-                </div>
+                )}
               </>
             )}
 
@@ -4651,17 +5570,6 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                     </tbody>
                   </table>
                 </div>
-
-                {form.billingEngine === 'monthly-threshold' && (
-                  <div className="callout callout-info" style={{ marginTop: 'var(--ica-spacing-16)' }}>
-                    <div className="callout-icon">
-                      <SvgIcon svgIcon="ica-info" width={16} height={16} />
-                    </div>
-                    <div className="callout-content">
-                      The H2018 row is a family: the engine picks the variant at month end from level, setting and countable encounters. Each variant row carries its own POS (49 blended, 52 onsite-only, 15 offsite-only), which is where the monthly claim gets its POS.
-                    </div>
-                  </div>
-                )}
               </>
             )}
 
@@ -4669,98 +5577,40 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             {step === 6 && (
               <>
                 <div>
-                  <div className="wizard-section-title">Artifacts & Consents</div>
+                  <div className="wizard-section-title">Note Types & Forms</div>
                   <div className="wizard-section-desc">
-                    The note types, forms, and plan types this program uses. Time-based and required-artifact rules pick from this list.
+                    Select the note types and forms this program uses. Time-based and required-artifact rules reference these.
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--ica-spacing-20)' }}>
-                  <div>
-                    <div style={{ fontSize: 'var(--font-size-13)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-8)' }}>
-                      Note Types
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ica-spacing-6)' }}>
-                      {form.noteTypes.map(nt => (
-                        <label key={nt} style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)', fontSize: 'var(--font-size-13)' }}>
-                          <input type="checkbox" checked style={{ width: 16, height: 16, accentColor: 'var(--ica-tertiary)' }} onChange={() => {}} />
-                          {nt}
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div style={{ fontSize: 'var(--font-size-13)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-8)' }}>
-                      Forms (consent, assessment, outcome measure)
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ica-spacing-6)' }}>
-                      {form.forms.map(f => (
-                        <label key={f} style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)', fontSize: 'var(--font-size-13)' }}>
-                          <input type="checkbox" checked style={{ width: 16, height: 16, accentColor: 'var(--ica-tertiary)' }} onChange={() => {}} />
-                          {f}
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="divider" style={{ margin: 'var(--ica-spacing-16) 0' }} />
-
-                {/* Enrollment Form Package - NEW */}
-                <div style={{ background: 'var(--ica-info-subtle)', borderRadius: 'var(--ica-border-radius-8)', padding: 'var(--ica-spacing-16)', border: '1px solid var(--ica-info)' }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--ica-spacing-12)', marginBottom: 'var(--ica-spacing-14)' }}>
-                    <SvgIcon svgIcon="ica-document-stack" width={20} height={20} color="var(--ica-info-on-surface)" style={{ flexShrink: 0, marginTop: 2 }} />
-                    <div>
-                      <div style={{ fontSize: 'var(--font-size-14)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-info-on-surface)', marginBottom: 'var(--ica-spacing-4)' }}>
-                        Enrollment Form Package
-                      </div>
-                      <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>
-                        When a patient is enrolled, intake staff will scan a QR code to load this package on a tablet. Forms are saved separately to the chart—not as one PDF.
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="field" style={{ marginBottom: 'var(--ica-spacing-12)' }}>
-                    <label className="field-label">Package for Enrollment</label>
-                    <SingleSelect
-                      value={form.enrollmentPackage}
-                      onChange={v => setForm(f => ({ ...f, enrollmentPackage: v }))}
-                      options={[
-                        { value: 'prp-intake', label: 'PRP Intake Package (4 forms)' },
-                        { value: 'prp-transition', label: 'PRP Transition Package (2 forms)' },
-                        { value: 'custom', label: '+ Create new package...' },
-                      ]}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ica-spacing-16)' }}>
+                  <div className="field">
+                    <label className="field-label">Note Types <span className="field-required">*</span></label>
+                    <div className="field-hint" style={{ marginBottom: 'var(--ica-spacing-8)' }}>Search and select note types available in your practice</div>
+                    <SearchableMultiSelect
+                      value={form.noteTypes}
+                      onChange={noteTypes => setForm(f => ({ ...f, noteTypes }))}
+                      options={availableNoteTypes}
+                      placeholder="Search note types..."
                     />
                   </div>
-
-                  {form.enrollmentPackage && form.enrollmentPackage !== 'custom' && (
-                    <div style={{ background: 'var(--ica-color-app-surface)', borderRadius: 'var(--ica-border-radius-6)', padding: 'var(--ica-spacing-10)' }}>
-                      <div style={{ fontSize: 'var(--font-size-11)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-6)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                        Package Contents
-                      </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ica-spacing-6)' }}>
-                        {(form.formPackages.find(p => p.id === form.enrollmentPackage)?.forms || []).map(f => (
-                          <span key={f} style={{
-                            padding: '3px 10px',
-                            borderRadius: 'var(--ica-border-radius-4)',
-                            fontSize: 'var(--font-size-12)',
-                            background: 'var(--ica-secondary-subtle)',
-                            border: '1px solid var(--ica-color-border)',
-                          }}>
-                            {f}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  
+                  <div className="field">
+                    <label className="field-label">Forms & Assessments</label>
+                    <div className="field-hint" style={{ marginBottom: 'var(--ica-spacing-8)' }}>Consents, assessments, outcome measures</div>
+                    <FormTreePicker
+                      value={form.forms}
+                      onChange={forms => setForm(f => ({ ...f, forms }))}
+                      categories={formCategories}
+                    />
+                  </div>
                 </div>
 
-                <div className="divider" style={{ margin: 'var(--ica-spacing-16) 0' }} />
+                <div className="divider" style={{ margin: 'var(--ica-spacing-20) 0' }} />
 
-                {/* Enrollment Requirements - NEW */}
+                {/* Enrollment Requirements */}
                 <div>
-                  <div style={{ fontSize: 'var(--font-size-13)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-12)' }}>
+                  <div style={{ fontSize: 'var(--font-size-14)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-12)' }}>
                     Enrollment Requirements
                   </div>
                   
@@ -4773,43 +5623,109 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                       <Toggle checked={form.referralRequired} />
                     </div>
                   </div>
-
-                  <div className="callout callout-info" style={{ marginTop: 'var(--ica-spacing-10)' }}>
-                    <div className="callout-icon">
-                      <SvgIcon svgIcon="ica-info" width={16} height={16} />
-                    </div>
-                    <div className="callout-content">
-                      PRP requires a referral from an OMHC provider. Other programs may not require referrals—configure based on your payer requirements.
-                    </div>
-                  </div>
                 </div>
 
                 <div className="divider" style={{ margin: 'var(--ica-spacing-16) 0' }} />
 
                 <div>
-                  <div style={{ fontSize: 'var(--font-size-13)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-8)' }}>
+                  <div style={{ fontSize: 'var(--font-size-14)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-12)' }}>
                     Consents Required to Enroll
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ica-spacing-8)' }}>
-                    {form.consents.map((c, i) => (
-                      <div key={c.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ica-spacing-8) var(--ica-spacing-12)', background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-6)' }}>
-                        <span style={{ fontSize: 'var(--font-size-13)' }}>{c.name}</span>
-                        <select
-                          className="f-input"
-                          value={c.timing}
-                          onChange={e => {
-                            const consents = [...form.consents];
-                            consents[i] = { ...consents[i], timing: e.target.value };
-                            setForm(f => ({ ...f, consents }));
-                          }}
-                          style={{ width: 'auto', fontSize: 'var(--font-size-12)' }}
-                        >
-                          <option value="required">Required at enrollment</option>
-                          <option value="14days">Within 14 days</option>
-                          <option value="30days">Within 30 days</option>
-                        </select>
+                  {form.consents.length === 0 ? (
+                    <div style={{ 
+                      padding: 'var(--ica-spacing-16)', 
+                      textAlign: 'center', 
+                      background: 'var(--ica-secondary-subtle)', 
+                      borderRadius: 'var(--ica-border-radius-8)',
+                      fontSize: 'var(--font-size-13)',
+                      color: 'var(--ica-secondary-active)'
+                    }}>
+                      No required consents configured. Add forms above to set consent timing requirements.
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ica-spacing-8)' }}>
+                      {form.consents.map((c, i) => (
+                        <div key={c.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ica-spacing-10) var(--ica-spacing-14)', background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-8)' }}>
+                          <span style={{ fontSize: 'var(--font-size-13)', fontWeight: 'var(--ica-font-weight-500)' }}>{c.name}</span>
+                          <SingleSelect
+                            value={c.timing}
+                            onChange={v => {
+                              const consents = [...form.consents];
+                              consents[i] = { ...consents[i], timing: v };
+                              setForm(f => ({ ...f, consents }));
+                            }}
+                            options={[
+                              { value: 'required', label: 'Required at enrollment' },
+                              { value: '14days', label: 'Within 14 days' },
+                              { value: '30days', label: 'Within 30 days' },
+                            ]}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="divider" style={{ margin: 'var(--ica-spacing-16) 0' }} />
+
+                {/* Go-Sessions Intake Package */}
+                <div>
+                  <div style={{ fontSize: 'var(--font-size-14)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-4)' }}>
+                    Tablet Intake Package (Go-Sessions)
+                  </div>
+                  <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-12)' }}>
+                    Forms staff can open on a tablet via QR code during enrollment
+                  </div>
+                  
+                  <div style={{ 
+                    display: 'grid', 
+                    gridTemplateColumns: '1fr auto', 
+                    gap: 'var(--ica-spacing-20)',
+                    padding: 'var(--ica-spacing-16)',
+                    background: 'var(--ica-secondary-subtle)',
+                    borderRadius: 'var(--ica-border-radius-8)',
+                    alignItems: 'start'
+                  }}>
+                    <div>
+                      <div className="field" style={{ marginBottom: 'var(--ica-spacing-12)' }}>
+                        <label className="field-label">Forms in Package</label>
+                        <SearchableMultiSelect
+                          value={form.intakePackageForms || []}
+                          onChange={intakePackageForms => setForm(f => ({ ...f, intakePackageForms }))}
+                          options={availableForms}
+                          placeholder="Select forms for tablet intake..."
+                        />
                       </div>
-                    ))}
+                      {(form.intakePackageForms || []).length > 0 && (
+                        <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>
+                          {form.intakePackageForms.length} form{form.intakePackageForms.length !== 1 ? 's' : ''} · Patient completes on tablet with staff assistance
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* QR Code Preview */}
+                    <div style={{ 
+                      width: 100, 
+                      height: 100, 
+                      background: 'white',
+                      border: '1px solid var(--ica-color-border)',
+                      borderRadius: 'var(--ica-border-radius-8)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0
+                    }}>
+                      {(form.intakePackageForms || []).length > 0 ? (
+                        <div style={{
+                          width: 80, height: 80,
+                          background: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%23000' x='0' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='10' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='20' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='30' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='40' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='50' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='0' width='10' height='10'/%3E%3Crect fill='%23000' x='0' y='10' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='10' width='10' height='10'/%3E%3Crect fill='%23000' x='0' y='20' width='10' height='10'/%3E%3Crect fill='%23000' x='20' y='20' width='10' height='10'/%3E%3Crect fill='%23000' x='30' y='20' width='10' height='10'/%3E%3Crect fill='%23000' x='40' y='20' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='20' width='10' height='10'/%3E%3Crect fill='%23000' x='0' y='30' width='10' height='10'/%3E%3Crect fill='%23000' x='20' y='30' width='10' height='10'/%3E%3Crect fill='%23000' x='30' y='30' width='10' height='10'/%3E%3Crect fill='%23000' x='40' y='30' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='30' width='10' height='10'/%3E%3Crect fill='%23000' x='0' y='40' width='10' height='10'/%3E%3Crect fill='%23000' x='20' y='40' width='10' height='10'/%3E%3Crect fill='%23000' x='30' y='40' width='10' height='10'/%3E%3Crect fill='%23000' x='40' y='40' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='40' width='10' height='10'/%3E%3Crect fill='%23000' x='0' y='50' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='50' width='10' height='10'/%3E%3Crect fill='%23000' x='0' y='60' width='10' height='10'/%3E%3Crect fill='%23000' x='10' y='60' width='10' height='10'/%3E%3Crect fill='%23000' x='20' y='60' width='10' height='10'/%3E%3Crect fill='%23000' x='30' y='60' width='10' height='10'/%3E%3Crect fill='%23000' x='40' y='60' width='10' height='10'/%3E%3Crect fill='%23000' x='50' y='60' width='10' height='10'/%3E%3Crect fill='%23000' x='60' y='60' width='10' height='10'/%3E%3C/svg%3E") center/contain no-repeat`,
+                        }} />
+                      ) : (
+                        <div style={{ fontSize: 'var(--font-size-11)', color: 'var(--ica-secondary-active)', textAlign: 'center', padding: 8 }}>
+                          No forms selected
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </>
@@ -6030,6 +6946,156 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             {scene === 'month-close' && <MonthCloseScene />}
             {scene === 'audit' && <AuditScene />}
           </div>
+        </div>
+
+        {/* Demo Control Box - Outstanding Questions */}
+        <DemoControlBox />
+      </div>
+    );
+  }
+
+  /* ============================================================
+     Demo Control Box - Outstanding Questions
+  ============================================================ */
+  function DemoControlBox() {
+    const [collapsed, setCollapsed] = useState(false);
+    
+    const questions = [
+      {
+        area: 'Billing Engine',
+        question: 'Are Unit-based, Per-diem threshold, and Monthly threshold sufficient? Do we need other billing engines (e.g., session-based, bundled/episodic, fee-for-service)?',
+        status: 'open'
+      },
+      {
+        area: 'Billing Engine',
+        question: 'For Monthly threshold, where should the minimum visit count (e.g., 6 visits) be configured? Currently in Step 2 under "Monthly Threshold Configuration" - is this the right place?',
+        status: 'open'
+      },
+      {
+        area: 'NPI/MA',
+        question: 'Should NPIs and MA numbers be tied to specific sites, or can they be practice-wide? Current prototype shows site association.',
+        status: 'open'
+      },
+      {
+        area: 'Modifier Source',
+        question: 'Is "Enrollment level and guardian status" the only modifier source for PRP, or do other programs need different sources?',
+        status: 'open'
+      },
+      {
+        area: 'Clocks/Rules',
+        question: 'Should time-based rules be reusable across programs, or are they always program-specific?',
+        status: 'open'
+      },
+      {
+        area: 'Diagnosis Scope',
+        question: 'How should diagnosis lists be scoped per program? Franco mentioned whitelisting ICD chapters - is that the approach?',
+        status: 'open'
+      },
+    ];
+
+    if (collapsed) {
+      return (
+        <div
+          onClick={() => setCollapsed(false)}
+          style={{
+            position: 'fixed',
+            bottom: 20,
+            right: 20,
+            background: 'var(--ica-warning)',
+            color: 'white',
+            padding: '10px 16px',
+            borderRadius: 'var(--ica-border-radius-8)',
+            cursor: 'pointer',
+            fontWeight: 'var(--ica-font-weight-700)',
+            fontSize: 'var(--font-size-13)',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+            zIndex: 1000,
+          }}
+        >
+          📋 {questions.filter(q => q.status === 'open').length} Open Questions
+        </div>
+      );
+    }
+
+    return (
+      <div style={{
+        position: 'fixed',
+        bottom: 20,
+        right: 20,
+        width: 380,
+        maxHeight: 'calc(100vh - 100px)',
+        background: 'var(--ica-color-app-surface)',
+        borderRadius: 'var(--ica-border-radius-12)',
+        boxShadow: '0 8px 32px rgba(0,0,0,0.2)',
+        zIndex: 1000,
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+      }}>
+        <div style={{
+          padding: 'var(--ica-spacing-12) var(--ica-spacing-16)',
+          background: 'var(--ica-warning)',
+          color: 'white',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}>
+          <div style={{ fontWeight: 'var(--ica-font-weight-700)', fontSize: 'var(--font-size-14)' }}>
+            📋 Outstanding Questions
+          </div>
+          <button
+            onClick={() => setCollapsed(true)}
+            style={{
+              background: 'rgba(255,255,255,0.2)',
+              border: 'none',
+              color: 'white',
+              width: 24,
+              height: 24,
+              borderRadius: '4px',
+              cursor: 'pointer',
+              fontSize: 'var(--font-size-14)',
+            }}
+          >−</button>
+        </div>
+        <div style={{ 
+          flex: 1, 
+          overflowY: 'auto', 
+          padding: 'var(--ica-spacing-12)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 'var(--ica-spacing-10)',
+        }}>
+          {questions.map((q, i) => (
+            <div key={i} style={{
+              padding: 'var(--ica-spacing-10)',
+              background: 'var(--ica-secondary-subtle)',
+              borderRadius: 'var(--ica-border-radius-6)',
+              borderLeft: `3px solid ${q.status === 'open' ? 'var(--ica-warning)' : 'var(--ica-success)'}`,
+            }}>
+              <div style={{ 
+                fontSize: 'var(--font-size-11)', 
+                fontWeight: 'var(--ica-font-weight-700)',
+                color: 'var(--ica-primary)',
+                marginBottom: 'var(--ica-spacing-4)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px',
+              }}>
+                {q.area}
+              </div>
+              <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-color-on-app-surface)', lineHeight: 1.4 }}>
+                {q.question}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{
+          padding: 'var(--ica-spacing-10) var(--ica-spacing-16)',
+          borderTop: '1px solid var(--ica-color-border)',
+          fontSize: 'var(--font-size-11)',
+          color: 'var(--ica-secondary-active)',
+          textAlign: 'center',
+        }}>
+          Questions from Nov 25 transcript review
         </div>
       </div>
     );

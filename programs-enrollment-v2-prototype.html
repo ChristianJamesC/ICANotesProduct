@@ -1088,6 +1088,7 @@
 
     /* ---- Main Content ---- */
     .app-main { flex: 1; overflow-y: auto; min-width: 0; }
+    .settings-fill { display: contents; }
 
     /* ---- Page Layout ---- */
     .page { display: flex; flex-direction: column; gap: var(--ica-spacing-16); padding: var(--ica-spacing-20) var(--ica-spacing-24) var(--ica-spacing-24) 0; }
@@ -1095,21 +1096,46 @@
     .page-title { font-size: var(--font-size-h6); font-weight: var(--ica-font-weight-700); color: var(--ica-color-on-app-surface); }
     .page-sub   { font-size: var(--font-size-12); color: var(--ica-secondary-active); }
 
-    /* ---- Scene Switcher ---- */
-    .scene-switcher {
-      display: flex; gap: var(--ica-spacing-8); padding: var(--ica-spacing-12) var(--ica-spacing-24);
-      background: var(--ica-color-app-surface); border-bottom: 1px solid var(--ica-color-border);
-    }
-    .scene-btn {
-      padding: var(--ica-spacing-8) var(--ica-spacing-16);
+    /* ---- Demo Drawer ---- */
+    .demo-toggle {
+      position: fixed; top: 50%; right: 0; transform: translateY(-50%);
+      z-index: 1100; writing-mode: vertical-rl; text-orientation: mixed;
+      background: #1d2c3e; color: white;
+      padding: var(--ica-spacing-12) var(--ica-spacing-8);
       font-size: var(--font-size-12); font-weight: var(--ica-font-weight-700);
-      font-family: var(--font-lato);
-      border: 1px solid var(--ica-color-border); border-radius: var(--ica-border-radius-6);
-      background: var(--ica-color-app-surface); color: var(--ica-color-on-app-surface);
-      cursor: pointer; user-select: none;
+      cursor: pointer; border-radius: var(--ica-border-radius-8) 0 0 var(--ica-border-radius-8);
+      letter-spacing: 0.5px; user-select: none;
     }
-    .scene-btn:hover { background: var(--ica-secondary-subtle); }
-    .scene-btn.active { background: var(--ica-primary); color: white; border-color: var(--ica-primary); }
+    .demo-toggle:hover { background: var(--ica-primary); }
+    .demo-drawer {
+      position: fixed; top: 0; right: 0; height: 100vh; width: 240px;
+      background: #1d2c3e; color: white; z-index: 1200;
+      display: flex; flex-direction: column; padding: var(--ica-spacing-20) 0;
+      box-shadow: -4px 0 24px rgba(0,0,0,0.3);
+      transform: translateX(100%); transition: transform 0.2s ease;
+      overflow-y: auto;
+    }
+    .demo-drawer.open { transform: translateX(0); }
+    .demo-drawer-header {
+      padding: var(--ica-spacing-4) var(--ica-spacing-20) var(--ica-spacing-16);
+      font-size: var(--font-size-12); font-weight: var(--ica-font-weight-700);
+      color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px;
+      border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: var(--ica-spacing-8);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .demo-close { cursor: pointer; color: rgba(255,255,255,0.5); font-size: 20px; line-height: 1; }
+    .demo-close:hover { color: white; }
+    .demo-btn {
+      padding: var(--ica-spacing-10) var(--ica-spacing-20);
+      font-size: var(--font-size-13); font-weight: var(--ica-font-weight-700);
+      color: rgba(255,255,255,0.75); cursor: pointer; user-select: none;
+      border-left: 3px solid transparent; transition: all 0.1s; font-family: var(--font-lato);
+      background: none; border-top: none; border-right: none; border-bottom: none; width: 100%; text-align: left;
+    }
+    .demo-btn:hover { background: rgba(255,255,255,0.08); color: white; }
+    .demo-btn.active { color: white; border-left-color: #86d038; background: rgba(255,255,255,0.08); }
+    .demo-btn-primary { color: #86d038; }
+    .demo-btn-primary:hover { color: #a8e860; background: rgba(255,255,255,0.08); }
 
     /* ---- Top Tabs ---- */
     .s-tabs { display: flex; flex-wrap: nowrap; align-items: flex-end; margin-bottom: calc(-1 * var(--ica-spacing-16)); overflow-x: auto; flex-shrink: 0; }
@@ -1144,6 +1170,24 @@
     .grid-wrap    { border: 1px solid var(--ica-color-border); border-radius: var(--ica-border-radius-8); overflow: hidden; }
     .grid-toolbar { height: 49px; background: var(--ica-secondary-subtle); border-bottom: 1px solid var(--ica-secondary-emphasis); display: flex; align-items: center; padding: 0 var(--ica-spacing-12); gap: var(--ica-spacing-12); }
     .kgrid { width: 100%; border-collapse: collapse; font-size: var(--font-size-14); color: var(--ica-color-on-app-surface); table-layout: fixed; }
+
+    /* ============================================================
+       Settings chrome (matches client-portal-message-topics)
+    ============================================================ */
+    .s-tabs { display: flex; flex-wrap: nowrap; align-items: flex-end; overflow-x: auto; flex-shrink: 0; border-bottom: 1px solid var(--ica-color-border); }
+    .s-tabs::-webkit-scrollbar { display: none; }
+    .s-tab  { display: flex; gap: var(--ica-spacing-4); align-items: center; padding: var(--ica-spacing-8) var(--ica-spacing-14); font-size: var(--font-size-14); font-weight: var(--ica-font-weight-700); border-right: 1px solid var(--ica-color-border); cursor: pointer; user-select: none; white-space: nowrap; flex-shrink: 0; }
+    .s-tab:last-child { border-right: none; }
+    .s-tab.active { background: var(--ica-dark-subtle); border-radius: var(--ica-border-radius-4) var(--ica-border-radius-4) 0 0; text-decoration: underline; border-bottom: 1px solid transparent; margin-bottom: -1px; }
+    .s-tab:hover:not(.active) { color: var(--ica-primary); }
+    .s-grid { display: grid; grid-template-columns: 220px minmax(0,1fr); border-top: 1px solid var(--ica-color-border); background: var(--ica-color-app-surface); flex: 1; min-height: 0; overflow: hidden; }    .s-sidebar { display: flex; flex-direction: column; padding: var(--ica-spacing-16) 0; border-right: 1px solid var(--ica-color-border); overflow-y: auto; min-height: 0; }
+    .s-sidebar-section { padding: var(--ica-spacing-4) var(--ica-spacing-16) var(--ica-spacing-10); font-size: var(--font-size-12); font-weight: var(--ica-font-weight-700); color: var(--ica-secondary-active); }
+    .s-sidebar-item { display: flex; gap: var(--ica-spacing-4); align-items: center; flex-wrap: wrap; padding: var(--ica-spacing-10) var(--ica-spacing-16); font-size: var(--font-size-14); font-weight: var(--ica-font-weight-700); cursor: pointer; user-select: none; color: var(--ica-color-on-app-surface); }
+    .s-sidebar-item:hover:not(.active) { background: var(--ica-secondary-subtle); }
+    .s-sidebar-item.active { background: var(--ica-dark-subtle); text-decoration: underline; }
+    .s-content { display: flex; flex-direction: column; gap: var(--ica-spacing-24); padding: var(--ica-spacing-24); background: var(--ica-dark-subtle); min-width: 0; overflow-y: auto; max-height: calc(100vh - 220px); }
+    .content-card { display: flex; flex-direction: column; gap: var(--ica-spacing-16); padding: var(--ica-spacing-16) var(--ica-spacing-24) var(--ica-spacing-24); background: var(--ica-color-app-surface); border-radius: var(--ica-border-radius-12); }
+    .section-heading { font-size: var(--font-size-16); font-weight: var(--ica-font-weight-700); color: var(--ica-primary); padding-bottom: var(--ica-spacing-12); border-bottom: 1px solid var(--ica-color-border); }
     .kgrid thead th { height: 41px; background: var(--ica-tertiary-opacity-hover); border-bottom: 1px solid var(--ica-tertiary-opacity-border); padding: 4px var(--ica-spacing-12); text-align: left; font-size: var(--font-size-14); font-weight: var(--ica-font-weight-700); white-space: nowrap; }
     .kgrid thead th + th { border-left: 1px solid rgba(0,0,0,.08); }
     .kgrid tbody tr { height: 52px; }
@@ -1154,6 +1198,10 @@
     .kgrid tbody td + td { border-left: 1px solid rgba(0,0,0,.08); }
     .kgrid tbody tr:last-child td { border-bottom: none; }
     .grid-empty { text-align: center; padding: var(--ica-spacing-24) !important; color: var(--ica-secondary-active); font-size: var(--font-size-14); background: var(--ica-secondary-subtle) !important; }
+    /* Primary solid buttons — force icon to white */
+    [data-component="ica-button"] kendo-svgicon svg,
+    [data-component="ica-button"] .k-svg-icon svg { color: inherit; }
+    .grid-toolbar [data-component="ica-button"] { color: white; }
 
     /* ============================================================
        Inner Tabs (for program detail)
@@ -2575,8 +2623,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   ];
 
   const SIDEBAR = [
-    { key: 'section-programs', label: 'Programs', section: true },
-    { key: 'program-list',     label: 'Program List' },
+    { key: 'programs',         label: 'Programs' },
     { key: 'section-billing',  label: 'Billing', section: true },
     { key: 'billing-identity', label: 'Billing Identities' },
     { key: 'service-codes',    label: 'Service Codes' },
@@ -3308,7 +3355,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   /* ============================================================
      Programs List View
   ============================================================ */
-  function ProgramsList({ programs, onEdit, onToggle }) {
+  function ProgramsList({ programs, onEdit, onToggle, onAdd }) {
     return (
       <div className="content-card">
         <div className="section-heading">Programs</div>
@@ -3318,29 +3365,58 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
         <div className="grid-wrap">
           <div className="grid-toolbar">
-            <div onClick={() => {}} style={{ cursor:'pointer' }}>
-              <Button title="Add Program" themeColor="primary" fillMode="solid" size="medium" svgIcon="ica-plus" />
+            <div onClick={onAdd} style={{ cursor:'pointer' }}>
+              <Button title="+ Add Program" themeColor="primary" fillMode="solid" size="medium" />
             </div>
-            <span style={{ fontSize:'var(--font-size-12)', color:'var(--ica-primary)', cursor:'pointer' }}>
-              Start from template
-            </span>
+
           </div>
-          <KendoGrid
-            data={programs.map(p => ({
-              name: p.name,
-              type: p.type,
-              billingNpi: p.billingNpi,
-              active: p.active,
-              _id: p.id,
-            }))}
-            columns={[
-              { field: 'name', title: 'Program Name', width: 200 },
-              { field: 'type', title: 'Type', width: 160 },
-              { field: 'billingNpi', title: 'Billing NPI', width: 160 },
-              { field: 'active', title: 'Status', width: 100 },
-            ]}
-            style={{ fontSize: 'var(--font-size-14)' }}
-          />
+          <table className="kgrid" style={{ tableLayout: 'fixed' }}>
+            <colgroup>
+              <col style={{ width: '220px' }} />
+              <col style={{ width: '170px' }} />
+              <col style={{ width: '150px' }} />
+              <col style={{ width: '90px' }} />
+              <col style={{ width: '80px' }} />
+              <col style={{ width: '50px' }} />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Program Name</th>
+                <th>Type</th>
+                <th>Billing NPI</th>
+                <th>Payer</th>
+                <th style={{ textAlign: 'center' }}>Active</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {programs.map(p => (
+                <tr key={p.id} style={{ cursor: 'pointer' }} onClick={() => onEdit(p.id)}>
+                  <td style={{ fontWeight: 'var(--ica-font-weight-700)' }}>{p.name}</td>
+                  <td>
+                    <span style={{ padding: '2px 8px', borderRadius: 'var(--ica-border-radius-6)', fontSize: 'var(--font-size-12)', background: 'var(--ica-primary-subtle)', color: 'var(--ica-primary)' }}>
+                      {p.type}
+                    </span>
+                  </td>
+                  <td style={{ fontFamily: 'monospace', fontSize: 'var(--font-size-12)' }}>{p.billingNpi}</td>
+                  <td style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>{p.payer || '—'}</td>
+                  <td style={{ textAlign: 'center' }}>
+                    <div onClick={e => { e.stopPropagation(); onToggle(p.id); }} style={{ cursor: 'pointer', display: 'inline-block' }}>
+                      <Toggle controlValue={p.active} size="medium" />
+                    </div>
+                  </td>
+                  <td style={{ textAlign: 'center' }}>
+                    <div
+                      onClick={e => { e.stopPropagation(); onAdd && onAdd(); }}
+                      style={{ cursor: 'pointer', color: 'var(--ica-secondary-active)', display: 'inline-flex', padding: 4 }}
+                    >
+                      <SvgIcon svgIcon="ica-pencil" width={14} height={14} />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     );
@@ -3616,11 +3692,12 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   /* ============================================================
      Settings Scene (Programs)
   ============================================================ */
-  function SettingsScene() {
+  function SettingsScene({ onAddProgram, practiceNoteAccess, onUpdateNoteAccess, allStaff }) {
     const [programs, setPrograms] = useState(PROGRAMS_DATA);
     const [view, setView] = useState('list'); // 'list' or 'detail'
     const [selectedProgram, setSelectedProgram] = useState(null);
-    const [sidebarActive, setSidebarActive] = useState('program-list');
+    const [sidebarActive, setSidebarActive] = useState('programs');
+    const [activeTab, setActiveTab] = useState('practice-settings');
 
     function handleEdit(id) {
       setSelectedProgram(programs.find(p => p.id === id));
@@ -3644,15 +3721,32 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         </div>
 
         <div style={{ display:'flex', flexDirection:'column', gap:'var(--ica-spacing-16)', flex:1 }}>
-          <div className="s-tabs">
+          <div className="s-tabs" style={{ flexShrink: 0 }}>
             {TABS.map(t => (
-              <div key={t.key} className={`s-tab${t.active ? ' active' : ''}`}>{t.label}</div>
+              <div
+                key={t.key}
+                className={`s-tab${activeTab === t.key ? ' active' : ''}`}
+                onClick={() => {
+                  setActiveTab(t.key);
+                  // Reset sidebar to the right default for each tab
+                  if (t.key === 'notes') setSidebarActive('note-settings');
+                  else setSidebarActive('programs');
+                }}
+              >{t.label}</div>
             ))}
           </div>
 
-          <div className="s-grid">
+          <div className="s-grid" style={{ minHeight: 'calc(100vh - 220px)' }}>
             <div className="s-sidebar">
-              {SIDEBAR.map(link =>
+              {(activeTab === 'notes'
+                ? [
+                    { key: 'note-settings',   label: 'Note Settings' },
+                    { key: 'note-headings',   label: 'Note Headings' },
+                    { key: 'appearance',      label: 'Appearance' },
+                    { key: 'chief-complaint', label: 'Chief Complaint' },
+                  ]
+                : SIDEBAR
+              ).map(link =>
                 link.section
                   ? <div key={link.key} className="s-sidebar-section">{link.label}</div>
                   : (
@@ -3668,8 +3762,27 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             </div>
 
             <div className="s-content">
-              {view === 'list' ? (
-                <ProgramsList programs={programs} onEdit={handleEdit} onToggle={handleToggle} />
+              {activeTab === 'notes' ? (
+                sidebarActive === 'note-settings' || !['note-headings','appearance','chief-complaint'].includes(sidebarActive) ? (
+                  <NoteSettingsPanel
+                    practiceNoteAccess={practiceNoteAccess}
+                    onUpdate={onUpdateNoteAccess}
+                    allStaff={allStaff}
+                  />
+                ) : (
+                  <div className="content-card">
+                    <div className="section-heading">{
+                      sidebarActive === 'note-headings' ? 'Note Headings' :
+                      sidebarActive === 'appearance' ? 'Appearance' :
+                      'Chief Complaint'
+                    }</div>
+                    <div style={{ fontSize: 'var(--font-size-14)', color: 'var(--ica-secondary-active)', padding: 'var(--ica-spacing-24) 0' }}>
+                      Configuration for this section is coming soon.
+                    </div>
+                  </div>
+                )
+              ) : view === 'list' ? (
+                <ProgramsList programs={programs} onEdit={handleEdit} onToggle={handleToggle} onAdd={onAddProgram} />
               ) : (
                 <ProgramDetail program={selectedProgram} onBack={handleBack} />
               )}
@@ -5223,7 +5336,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       ],
 
       // Step 6: Artifacts & Consents
-      noteTypes: ['Complete Evaluation (PRP)', 'Treatment plan', 'Plan review', 'PRP encounter', 'Monthly progress summary', 'Coordination of care note', 'Discharge summary'],
+      noteTypes: ['Complete Evaluation (PRP)', 'Treatment plan', 'Plan review', 'PRP encounter', 'Monthly progress summary', 'Coordination of care note', 'Discharge Summary'],
       forms: ['DLA-20 (adult)', 'DLA-20 Youth', 'Consent to treat', 'PRP program consent', 'Release to treating provider', 'Request for PRP'],
       // Go-Sessions tablet intake package
       intakePackageForms: ['Consent to treat', 'PRP program consent', 'Release to treating provider', 'DLA-20 (adult)'],
@@ -5241,13 +5354,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       // Enrollment requirements
       referralRequired: true, // Configurable per program
       // Step 4: Staff & Credentialing
-      // Auto-populated from Practice Settings when entering step 4
-      staff: [
-        { id: 'staff-1', name: 'Dr. Sarah Chen', role: 'Licensed Clinical Social Worker', noteAccess: ['Complete Evaluation (PRP)', 'Treatment plan', 'Plan review', 'PRP encounter', 'Monthly progress summary', 'Coordination of care note', 'Discharge summary'] },
-        { id: 'staff-2', name: 'Michael Rodriguez', role: 'Case Manager', noteAccess: ['PRP encounter', 'Monthly progress summary', 'Coordination of care note'] },
-        { id: 'staff-3', name: 'Jennifer Walsh', role: 'Licensed Professional Counselor', noteAccess: ['Complete Evaluation (PRP)', 'Treatment plan', 'Plan review', 'PRP encounter', 'Monthly progress summary', 'Coordination of care note', 'Discharge summary'] },
-        { id: 'staff-4', name: 'David Kim', role: 'Case Manager', noteAccess: ['PRP encounter', 'Monthly progress summary'] },
-      ],
+      // Starts empty — admin pulls from Note Settings based on Clinical Scope notes
+      noteAccess: {}, // { [noteType]: [staffId, ...] }
       // Step 1 addition: conflicting programs
       conflictingPrograms: ['ACT', 'TCM'],
       // Countability (Step 3 addition)
@@ -5284,32 +5392,24 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     // Returns null (matches practice), 'expanded' (program grants more), or 'restricted' (program grants less)
     function getOverrideState(staffId, noteType) {
       const practiceHas = (practiceNoteAccess[noteType] || []).includes(staffId);
-      const memberInProgram = form.staff.find(s => s.id === staffId);
-      const programHas = memberInProgram ? memberInProgram.noteAccess.includes(noteType) : false;
+      const programHas = (form.noteAccess[noteType] || []).includes(staffId);
       if (practiceHas && !programHas) return 'restricted';
       if (!practiceHas && programHas) return 'expanded';
       return null;
     }
 
-    // Auto-populate staff from practice settings for the program's note types
+    // Pull note access from Practice Settings for the program's selected note types
     function populateFromPractice() {
-      const programNotes = form.noteTypes;
-      const staffIdsWithAccess = new Set();
-      programNotes.forEach(nt => {
-        (practiceNoteAccess[nt] || []).forEach(id => staffIdsWithAccess.add(id));
+      const newNoteAccess = {};
+      form.noteTypes.forEach(nt => {
+        newNoteAccess[nt] = [...(practiceNoteAccess[nt] || [])];
       });
-      const newStaff = allPracticeStaff
-        .filter(s => staffIdsWithAccess.has(s.id))
-        .map(s => ({
-          ...s,
-          noteAccess: programNotes.filter(nt => (practiceNoteAccess[nt] || []).includes(s.id)),
-        }));
-      setForm(f => ({ ...f, staff: newStaff }));
+      setForm(f => ({ ...f, noteAccess: newNoteAccess }));
     }
 
     function goToStep(newStep) {
       // Auto-populate staff when entering Step 4 for the first time
-      if (newStep === 4 && form.staff.length === 0) {
+      if (newStep === 4 && Object.keys(form.noteAccess).length === 0) {
         populateFromPractice();
       }
       setStep(newStep);
@@ -5443,20 +5543,26 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     ];
 
     // Available note types (from practice settings)
+    // Available note types — same list as Practice Settings → Note Settings
     const availableNoteTypes = [
-      { value: 'Complete Evaluation (PRP)', label: 'Complete Evaluation (PRP)' },
-      { value: 'Treatment plan', label: 'Treatment plan' },
-      { value: 'Plan review', label: 'Plan review' },
-      { value: 'PRP encounter', label: 'PRP encounter' },
-      { value: 'Monthly progress summary', label: 'Monthly progress summary' },
-      { value: 'Coordination of care note', label: 'Coordination of care note' },
-      { value: 'Discharge summary', label: 'Discharge summary' },
-      { value: 'Progress note', label: 'Progress note' },
-      { value: 'Initial assessment', label: 'Initial assessment' },
-      { value: 'Psychiatric evaluation', label: 'Psychiatric evaluation' },
-      { value: 'Group therapy note', label: 'Group therapy note' },
-      { value: 'Case management note', label: 'Case management note' },
-      { value: 'Crisis intervention note', label: 'Crisis intervention note' },
+      { value: 'ASAM 3rd Edition',              label: 'ASAM 3rd Edition' },
+      { value: 'ASAM 4th Edition',              label: 'ASAM 4th Edition' },
+      { value: 'Case Management',               label: 'Case Management' },
+      { value: 'Clinical Message',              label: 'Clinical Message' },
+      { value: 'Clinical Summary',              label: 'Clinical Summary' },
+      { value: 'Complete Evaluation (PRP)',     label: 'Complete Evaluation (PRP)' },
+      { value: 'Couples/Family Therapy',        label: 'Couples/Family Therapy' },
+      { value: 'Discharge Summary',             label: 'Discharge Summary' },
+      { value: 'Group Therapy Progress Note',   label: 'Group Therapy Progress Note' },
+      { value: 'Monthly progress summary',      label: 'Monthly progress summary' },
+      { value: 'Plan review',                   label: 'Plan review' },
+      { value: 'PRP encounter',                 label: 'PRP encounter' },
+      { value: 'Coordination of care note',     label: 'Coordination of care note' },
+      { value: 'Primary Care Note',             label: 'Primary Care Note' },
+      { value: 'Progress Note',                 label: 'Progress Note' },
+      { value: 'Quick Note',                    label: 'Quick Note' },
+      { value: 'SOAP Note',                     label: 'SOAP Note' },
+      { value: 'Treatment plan',                label: 'Treatment plan' },
     ];
 
     // Available forms organized by category (from practice settings)
@@ -5584,7 +5690,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         case 1: return form.name && form.billingEngine && form.billingNpi;
         case 2: return form.codes.length > 0;
         case 3: return form.noteTypes.length > 0;
-        case 4: return form.staff.length > 0;
+        case 4: return Object.keys(form.noteAccess).length > 0;
         case 5: return true;
         case 6: return true;
         case 7: return form.attested;
@@ -5987,9 +6093,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ica-spacing-16)' }}>
                   <div className="field">
                     <label className="field-label">Note Types <span className="field-required">*</span></label>
-                    <div className="field-hint" style={{ marginBottom: 'var(--ica-spacing-8)' }}>Search and select note types available in your practice</div>
+                    <div className="field-hint" style={{ marginBottom: 'var(--ica-spacing-8)' }}>Select note types from your practice's configured list</div>
                     <SearchableMultiSelect
-                      value={form.noteTypes}
+                      value={form.noteTypes.filter(nt => availableNoteTypes.some(a => a.value === nt))}
                       onChange={noteTypes => setForm(f => ({ ...f, noteTypes }))}
                       options={availableNoteTypes}
                       placeholder="Search note types..."
@@ -6188,156 +6294,93 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 <div>
                   <div className="wizard-section-title">Staff & Credentialing</div>
                   <div className="wizard-section-desc">
-                    Staff note access is pulled from Practice Settings. You can override for this program — the program is the highest authority, but deviations are flagged.
+                    Configure which clinicians can access each note type in this program. Pulled from Practice Settings → Note Settings based on the notes you selected in Clinical Scope.
                   </div>
                 </div>
 
-                {/* Header bar */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--ica-spacing-8)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-16)' }}>
-                    <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>
-                      {form.staff.length} staff credentialed
-                    </span>
-                    <span
-                      onClick={populateFromPractice}
-                      style={{ cursor: 'pointer', color: 'var(--ica-primary)', fontSize: 'var(--font-size-12)', display: 'inline-flex', alignItems: 'center', gap: 'var(--ica-spacing-4)' }}
-                    >
-                      ↺ Reset to Practice Defaults
-                    </span>
-                    <span
-                      onClick={() => alert('Would navigate to: Settings → Note Settings')}
-                      style={{ cursor: 'pointer', color: 'var(--ica-primary)', fontSize: 'var(--font-size-12)', display: 'inline-flex', alignItems: 'center', gap: 'var(--ica-spacing-4)' }}
-                    >
-                      Practice Settings → Note Settings
-                      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M4.5 2H2.5C1.95 2 1.5 2.45 1.5 3V9.5C1.5 10.05 1.95 10.5 2.5 10.5H9C9.55 10.5 10 10.05 10 9.5V7.5M7 1.5H10.5M10.5 1.5V5M10.5 1.5L5 7"/>
-                      </svg>
-                    </span>
-                  </div>
-
-                  {/* Add staff dropdown */}
-                  <div style={{ minWidth: 220 }}>
-                    <SingleSelect
-                      value=""
-                      onChange={newId => {
-                        if (!newId) return;
-                        const person = allPracticeStaff.find(s => s.id === newId);
-                        if (!person || form.staff.find(s => s.id === newId)) return;
-                        const noteAccess = form.noteTypes.filter(nt => (practiceNoteAccess[nt] || []).includes(newId));
-                        setForm(f => ({ ...f, staff: [...f.staff, { ...person, noteAccess }] }));
-                      }}
-                      options={[
-                        { value: '', label: '+ Add staff member...' },
-                        ...allPracticeStaff
-                          .filter(s => !form.staff.find(m => m.id === s.id))
-                          .map(s => ({ value: s.id, label: `${s.name} — ${s.role}` }))
-                      ]}
-                    />
-                  </div>
-                </div>
-
-                {/* Override warning banner */}
-                {(() => {
-                  const overrideCount = form.staff.reduce((count, member) => {
-                    return count + form.noteTypes.filter(nt => getOverrideState(member.id, nt) !== null).length;
-                  }, 0);
-                  return overrideCount > 0 ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)', padding: 'var(--ica-spacing-10) var(--ica-spacing-12)', background: '#fffbe6', border: '1px solid #f0c040', borderRadius: 'var(--ica-border-radius-8)', fontSize: 'var(--font-size-12)' }}>
-                      <span>⚠️</span>
-                      <span style={{ color: '#7a5c00' }}>
-                        <strong>{overrideCount} override{overrideCount !== 1 ? 's' : ''}</strong> from Practice Settings in this program.
-                        Program settings take priority.
+                {Object.keys(form.noteAccess).length === 0 ? (
+                  /* Empty state */
+                  <div style={{ padding: 'var(--ica-spacing-32)', textAlign: 'center', background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-8)', border: '1px solid var(--ica-color-border)' }}>
+                    <div style={{ fontSize: 'var(--font-size-14)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-8)' }}>
+                      No clinician access configured yet
+                    </div>
+                    <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-20)' }}>
+                      Pull clinician assignments from Practice Settings based on the {form.noteTypes.length} note types you selected in Clinical Scope.
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'center', gap: 'var(--ica-spacing-12)' }}>
+                      <div onClick={populateFromPractice} style={{ cursor: 'pointer' }}>
+                        <Button title="Pull from Note Settings" themeColor="primary" fillMode="solid" size="medium" />
+                      </div>
+                    </div>
+                    <div style={{ marginTop: 'var(--ica-spacing-16)', fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>
+                      Or{' '}
+                      <span onClick={() => alert('Navigate to: Settings → Note Settings')} style={{ color: 'var(--ica-primary)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        configure in Practice Settings → Note Settings
+                        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M4.5 2H2.5C1.95 2 1.5 2.45 1.5 3V9.5C1.5 10.05 1.95 10.5 2.5 10.5H9C9.55 10.5 10 10.05 10 9.5V7.5M7 1.5H10.5M10.5 1.5V5M10.5 1.5L5 7"/>
+                        </svg>
                       </span>
                     </div>
-                  ) : null;
-                })()}
-
-                {/* Matrix table */}
-                {form.staff.length === 0 ? (
-                  <div style={{ padding: 'var(--ica-spacing-20)', textAlign: 'center', background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-8)', fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>
-                    No staff yet.{' '}
-                    <span onClick={populateFromPractice} style={{ color: 'var(--ica-primary)', cursor: 'pointer' }}>
-                      Pull from Practice Settings
-                    </span>
                   </div>
                 ) : (
-                  <div className="grid-wrap" style={{ overflowX: 'auto' }}>
-                    <table className="kgrid" style={{ tableLayout: 'auto' }}>
-                      <thead>
-                        <tr>
-                          <th style={{ minWidth: 180 }}>Staff Member</th>
-                          {form.noteTypes.map(nt => (
-                            <th key={nt} style={{ minWidth: 110, fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)' }}>
-                              {nt}
-                            </th>
-                          ))}
-                          <th style={{ width: 40 }}></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {form.staff.map((member, i) => (
-                          <tr key={member.id}>
-                            <td>
-                              <div style={{ fontWeight: 'var(--ica-font-weight-700)', fontSize: 'var(--font-size-12)' }}>{member.name}</div>
-                              <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>{member.role}</div>
-                            </td>
-                            {form.noteTypes.map(nt => {
-                              const override = getOverrideState(member.id, nt);
-                              const isChecked = member.noteAccess.includes(nt);
-                              return (
-                                <td key={nt} style={{ textAlign: 'center', position: 'relative' }}>
-                                  <div
-                                    title={
-                                      override === 'expanded'
-                                        ? `⚠️ Practice Settings does not grant access to this note for ${member.name}. This is a program-level override.`
-                                        : override === 'restricted'
-                                        ? `⚠️ Practice Settings grants access to this note for ${member.name}, but it's restricted in this program.`
-                                        : undefined
-                                    }
-                                    style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      checked={isChecked}
-                                      onChange={() => {
-                                        const staff = [...form.staff];
-                                        const access = isChecked
-                                          ? member.noteAccess.filter(n => n !== nt)
-                                          : [...member.noteAccess, nt];
-                                        staff[i] = { ...member, noteAccess: access };
-                                        setForm(f => ({ ...f, staff }));
-                                      }}
-                                      style={{ width: 16, height: 16, accentColor: 'var(--ica-tertiary)', cursor: 'pointer' }}
-                                    />
-                                    {override && (
-                                      <span style={{
-                                        fontSize: 9,
-                                        lineHeight: 1,
-                                        color: '#b8860b',
-                                        fontWeight: 'var(--ica-font-weight-700)',
-                                      }}>⚠</span>
-                                    )}
-                                  </div>
-                                </td>
-                              );
-                            })}
-                            <td style={{ textAlign: 'center' }}>
-                              <button
-                                onClick={() => setForm(f => ({ ...f, staff: f.staff.filter((_, idx) => idx !== i) }))}
-                                style={{ border: 'none', background: 'transparent', color: 'var(--ica-secondary-active)', cursor: 'pointer', fontSize: 18, lineHeight: 1 }}
-                                title="Remove from program"
-                              >×</button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+                  /* Populated — Note Type rows × Clinician picker */
+                  <>
+                    {/* Header actions */}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-16)', fontSize: 'var(--font-size-12)' }}>
+                        <span style={{ color: 'var(--ica-secondary-active)' }}>{form.noteTypes.length} note types</span>
+                        <span onClick={populateFromPractice} style={{ cursor: 'pointer', color: 'var(--ica-color-on-app-surface)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          Reset to Note Settings defaults
+                          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="var(--ica-primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M10 6A4 4 0 1 1 6 2M10 2v3H7"/>
+                          </svg>
+                        </span>
+                        <span onClick={() => alert('Navigate to: Settings → Note Settings')} style={{ cursor: 'pointer', color: 'var(--ica-color-on-app-surface)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          Practice Settings → Note Settings
+                          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="var(--ica-primary)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M4.5 2H2.5C1.95 2 1.5 2.45 1.5 3V9.5C1.5 10.05 1.95 10.5 2.5 10.5H9C9.55 10.5 10 10.05 10 9.5V7.5M7 1.5H10.5M10.5 1.5V5M10.5 1.5L5 7"/>
+                          </svg>
+                        </span>
+                      </div>
+                      <span onClick={() => setForm(f => ({ ...f, noteAccess: {} }))} style={{ cursor: 'pointer', color: 'var(--ica-secondary-active)', fontSize: 'var(--font-size-12)' }}>
+                        Clear all
+                      </span>
+                    </div>
 
+                    <div style={{ border: '1px solid var(--ica-color-border)', borderRadius: 'var(--ica-border-radius-8)' }}>
+                      <table className="kgrid" style={{ tableLayout: 'fixed' }}>
+                        <colgroup>
+                          <col style={{ width: '220px' }} />
+                          <col />
+                        </colgroup>
+                        <thead>
+                          <tr>
+                            <th>Note Type</th>
+                            <th>Clinicians with Access</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {form.noteTypes.map((nt, i) => (
+                            <tr key={nt}>
+                              <td style={{ fontWeight: 'var(--ica-font-weight-700)' }}>{nt}</td>
+                              <td onClick={e => e.stopPropagation()}>
+                                <SearchableMultiSelect
+                                  value={form.noteAccess[nt] || []}
+                                  onChange={ids => setForm(f => ({ ...f, noteAccess: { ...f.noteAccess, [nt]: ids } }))}
+                                  options={allPracticeStaff.map(s => ({ value: s.id, label: s.name }))}
+                                  placeholder="No clinicians assigned"
+                                />
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
+                )}
               </>
             )}
-            {/* Step 5: Clocks */}
+                        {/* Step 5: Clocks */}
             {step === 5 && (
               <>
                 <div>
@@ -6739,7 +6782,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                   <div className="summary-section-title">Staff</div>
                   <div className="summary-row">
                     <span className="summary-label">Credentialed</span>
-                    <span className="summary-value">{form.staff.length} staff members</span>
+                    <span className="summary-value">{Object.keys(form.noteAccess).length} note types configured</span>
                   </div>
                 </div>
                 <div style={{
@@ -7765,6 +7808,78 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   }
 
   /* ============================================================
+     NoteClinicianPicker — fixed-position dropdown for Note Settings table
+  ============================================================ */
+  function NoteClinicianPicker({ noteType, assignedIds, allStaff, isOpen, onToggle, onClose, onToggleClinician }) {
+    const wrapRef = useRef(null);
+    const [pos, setPos] = useState({});
+
+    const assignedStaff = allStaff.filter(s => assignedIds.includes(s.id));
+    const unassignedStaff = allStaff.filter(s => !assignedIds.includes(s.id));
+
+    function handleOpen() {
+      if (wrapRef.current) {
+        const rect = wrapRef.current.getBoundingClientRect();
+        setPos({ top: rect.bottom + 2, left: rect.left, width: Math.max(rect.width, 300) });
+      }
+      onToggle();
+    }
+
+    return (
+      <div ref={wrapRef} onClick={e => e.stopPropagation()}>
+        <div className={`ms-box${isOpen ? ' ms-open' : ''}`} onClick={handleOpen} style={{ cursor: 'pointer', minHeight: 32 }}>
+          <span className="ms-value" style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 'var(--font-size-12)' }}>
+            {assignedStaff.length > 0
+              ? assignedStaff.map(s => s.name).join(', ')
+              : <span className="ms-placeholder">No clinicians assigned</span>
+            }
+          </span>
+          {assignedStaff.length > 0 && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 20, height: 20, padding: '0 6px', marginRight: 'var(--ica-spacing-8)', borderRadius: 'var(--ica-border-radius-12)', background: 'var(--ica-tertiary-opacity-hover)', color: 'var(--ica-success-on-surface)', fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)' }}>
+              {assignedStaff.length}
+            </span>
+          )}
+          <span className="ms-caret" style={{ marginLeft: 'auto', flexShrink: 0 }}>
+            <SvgIcon svgIcon="ica-caret-down" width={12} height={12} />
+          </span>
+        </div>
+
+        {isOpen && (
+          <>
+            <div style={{ position: 'fixed', inset: 0, zIndex: 498 }} onClick={onClose} />
+            <div className="ms-list" style={{ position: 'fixed', top: pos.top, left: pos.left, width: pos.width, zIndex: 499, maxHeight: 280 }}>
+              {assignedStaff.length > 0 && (
+                <div style={{ padding: 'var(--ica-spacing-6) var(--ica-spacing-10)', fontSize: 'var(--font-size-10)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-secondary-active)', textTransform: 'uppercase', letterSpacing: '0.5px', borderBottom: '1px solid var(--ica-color-border-alt)' }}>Assigned</div>
+              )}
+              {assignedStaff.map(s => (
+                <label key={s.id} className="ms-item ms-selected" style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)', cursor: 'pointer' }} onClick={e => { e.stopPropagation(); onToggleClinician(s.id); }}>
+                  <input type="checkbox" checked readOnly style={{ width: 16, height: 16, accentColor: 'var(--ica-tertiary)', flexShrink: 0 }} />
+                  <div>
+                    <div style={{ fontSize: 'var(--font-size-14)' }}>{s.name}</div>
+                    <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>{s.role}</div>
+                  </div>
+                </label>
+              ))}
+              {unassignedStaff.length > 0 && (
+                <div style={{ padding: 'var(--ica-spacing-6) var(--ica-spacing-10)', fontSize: 'var(--font-size-10)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-secondary-active)', textTransform: 'uppercase', letterSpacing: '0.5px', borderBottom: '1px solid var(--ica-color-border-alt)', borderTop: assignedStaff.length > 0 ? '1px solid var(--ica-color-border)' : 'none' }}>All staff</div>
+              )}
+              {unassignedStaff.map(s => (
+                <label key={s.id} className="ms-item" style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)', cursor: 'pointer' }} onClick={e => { e.stopPropagation(); onToggleClinician(s.id); }}>
+                  <input type="checkbox" checked={false} readOnly style={{ width: 16, height: 16, accentColor: 'var(--ica-tertiary)', flexShrink: 0 }} />
+                  <div>
+                    <div style={{ fontSize: 'var(--font-size-14)' }}>{s.name}</div>
+                    <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>{s.role}</div>
+                  </div>
+                </label>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  /* ============================================================
      NoteSettingsScene — Practice-level note type access per user
      Mirrors the actual Note Settings screen in Plus Settings.
      Changes here flow live into the Program wizard Step 4.
@@ -7780,17 +7895,117 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     { id: 'staff-6', name: 'Robert Martinez',    role: 'Rehabilitation Counselor' },
   ];
 
-  function NoteSettingsScene({ practiceNoteAccess, onUpdate, allStaff }) {
-    const [selectedNote, setSelectedNote] = useState(null);
-
+  /* NoteSettingsPanel — just the content card, used inside SettingsScene */
+  function NoteSettingsPanel({ practiceNoteAccess, onUpdate, allStaff }) {
     const noteTypes = [
-      'ASAM 3rd Edition', 'ASAM 4th Edition', 'Case Management', 'Clinical Message',
-      'Complete Evaluation (PRP)', 'Discharge Summary', 'Monthly progress summary',
-      'Plan review', 'PRP encounter', 'Progress Note', 'Treatment plan',
-      'Coordination of care note',
+      { key: 'ASAM 3rd Edition',              status: 'Active' },
+      { key: 'ASAM 4th Edition',              status: 'Active' },
+      { key: 'Case Management',               status: 'Active' },
+      { key: 'Clinical Message',              status: 'Active' },
+      { key: 'Clinical Summary',              status: 'Active' },
+      { key: 'Complete Evaluation (PRP)',     status: 'Active' },
+      { key: 'Couples/Family Therapy',        status: 'Active' },
+      { key: 'Discharge Summary',             status: 'Active' },
+      { key: 'Group Therapy Progress Note',   status: 'Disabled' },
+      { key: 'Monthly progress summary',      status: 'Active' },
+      { key: 'Plan review',                   status: 'Active' },
+      { key: 'PRP encounter',                 status: 'Active' },
+      { key: 'Coordination of care note',     status: 'Active' },
+      { key: 'Primary Care Note',             status: 'Active' },
+      { key: 'Progress Note',                 status: 'Active (Default)' },
+      { key: 'Quick Note',                    status: 'Active' },
+      { key: 'SOAP Note',                     status: 'Active' },
+      { key: 'Treatment plan',                status: 'Active' },
+    ];
+    const [enabledNotes, setEnabledNotes] = useState(
+      noteTypes.reduce((acc, nt) => ({ ...acc, [nt.key]: nt.status !== 'Disabled' }), {})
+    );
+    return (
+      <div className="content-card">
+        <div className="section-heading">Note Settings</div>
+        <div style={{ fontSize: 'var(--font-size-14)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-12)' }}>Show these types of notes</div>
+        <div className="grid-wrap">
+          <table className="kgrid" style={{ tableLayout: 'fixed' }}>
+            <colgroup><col style={{ width: 70 }} /><col style={{ width: 130 }} /><col style={{ width: 220 }} /><col /></colgroup>
+            <thead><tr><th>Enable</th><th>Status</th><th>Note Type</th><th>Clinicians with Access</th></tr></thead>
+            <tbody>
+              {noteTypes.map((nt, i) => {
+                const enabled = enabledNotes[nt.key];
+                return (
+                  <tr key={nt.key} style={{ opacity: enabled ? 1 : 0.6 }}>
+                    <td style={{ textAlign: 'center' }}>
+                      <input type="checkbox" checked={enabled} onChange={() => setEnabledNotes(e => ({ ...e, [nt.key]: !e[nt.key] }))} style={{ width: 16, height: 16, accentColor: 'var(--ica-tertiary)', cursor: 'pointer' }} />
+                    </td>
+                    <td style={{ fontSize: 'var(--font-size-12)', color: enabled ? 'var(--ica-success-on-surface)' : 'var(--ica-secondary-active)' }}>{enabled ? nt.status : 'Disabled'}</td>
+                    <td style={{ fontWeight: 'var(--ica-font-weight-700)' }}>{nt.key}</td>
+                    <td onClick={e => e.stopPropagation()}>
+                      <SearchableMultiSelect
+                        value={practiceNoteAccess[nt.key] || []}
+                        onChange={newIds => onUpdate({ ...practiceNoteAccess, [nt.key]: newIds })}
+                        options={allStaff.map(s => ({ value: s.id, label: s.name }))}
+                        placeholder="No clinicians assigned"
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  }
+
+  function NoteSettingsScene({ practiceNoteAccess, onUpdate, allStaff }) {
+    const [activeSidebarItem, setActiveSidebarItem] = useState('note-settings');
+
+    const TABS = [
+      { key: 'practice-info',     label: 'Practice Information' },
+      { key: 'providers',         label: 'Providers' },
+      { key: 'calendar',          label: 'Calendar Settings' },
+      { key: 'client-portal',     label: 'Client Portal' },
+      { key: 'practice-settings', label: 'Practice Settings' },
+      { key: 'data-req',          label: 'Data Requirements' },
+      { key: 'rcm',               label: 'Revenue Cycle Management' },
+      { key: 'forms',             label: 'Practice Forms' },
+      { key: 'notes',             label: 'Note Settings', active: true },
+      { key: 'account',           label: 'Account Management' },
     ];
 
-    function toggleUserForNote(noteType, staffId) {
+    const SIDEBAR = [
+      { key: 'note-settings', label: 'Note Settings' },
+      { key: 'note-headings', label: 'Note Headings' },
+      { key: 'appearance',    label: 'Appearance' },
+      { key: 'chief-complaint', label: 'Chief Complaint' },
+    ];
+
+    const noteTypes = [
+      { key: 'ASAM 3rd Edition',              status: 'Active' },
+      { key: 'ASAM 4th Edition',              status: 'Active' },
+      { key: 'Case Management',               status: 'Active' },
+      { key: 'Clinical Message',              status: 'Active' },
+      { key: 'Clinical Summary',              status: 'Active' },
+      { key: 'Complete Evaluation (PRP)',     status: 'Active' },
+      { key: 'Couples/Family Therapy',        status: 'Active' },
+      { key: 'Discharge Summary',             status: 'Active' },
+      { key: 'Group Therapy Progress Note',   status: 'Disabled' },
+      { key: 'Monthly progress summary',      status: 'Active' },
+      { key: 'Plan review',                   status: 'Active' },
+      { key: 'PRP encounter',                 status: 'Active' },
+      { key: 'Coordination of care note',     status: 'Active' },
+      { key: 'Primary Care Note',             status: 'Active' },
+      { key: 'Progress Note',                 status: 'Active (Default)' },
+      { key: 'Quick Note',                    status: 'Active' },
+      { key: 'SOAP Note',                     status: 'Active' },
+      { key: 'Treatment plan',                status: 'Active' },
+    ];
+
+    // Track which row's clinician picker is open
+    const [enabledNotes, setEnabledNotes] = useState(
+      noteTypes.reduce((acc, nt) => ({ ...acc, [nt.key]: nt.status !== 'Disabled' }), {})
+    );
+
+    function toggleClinician(noteType, staffId) {
       const current = practiceNoteAccess[noteType] || [];
       const updated = current.includes(staffId)
         ? current.filter(id => id !== staffId)
@@ -7799,107 +8014,101 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     }
 
     return (
-      <div style={{ padding: 'var(--ica-spacing-24)' }}>
-        {/* Page header */}
-        <div style={{ marginBottom: 'var(--ica-spacing-20)' }}>
-          <div style={{ fontSize: 'var(--font-size-h5)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-4)' }}>
-            Note Settings
-          </div>
-          <div style={{ fontSize: 'var(--font-size-14)', color: 'var(--ica-secondary-active)' }}>
-            Configure which staff members can access each note type. These settings are the baseline for program credentialing.
+      <div className="settings-fill">
+        {/* Page title area */}
+        <div style={{ padding: 'var(--ica-spacing-20) var(--ica-spacing-24) 0', flexShrink: 0 }}>
+          <div style={{ fontSize: 'var(--font-size-h6)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 2 }}>Settings</div>
+          <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-16)' }}>Change your practice information and account settings.</div>
+        </div>
+
+        {/* Tab strip */}
+        <div style={{ padding: '0 0 0 var(--ica-spacing-24)', flexShrink: 0 }}>
+          <div className="s-tabs">
+            {TABS.map(t => (
+              <div key={t.key} className={`s-tab${t.active ? ' active' : ''}`}>{t.label}</div>
+            ))}
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '340px 1fr', gap: 'var(--ica-spacing-20)', alignItems: 'start' }}>
-
-          {/* Note types list — left panel */}
-          <div style={{ background: 'var(--ica-color-app-surface)', border: '1px solid var(--ica-color-border)', borderRadius: 'var(--ica-border-radius-8)', overflow: 'hidden' }}>
-            {/* Header matches screenshot */}
-            <div style={{ display: 'grid', gridTemplateColumns: '48px 80px 1fr', background: 'var(--ica-tertiary-opacity-hover)', borderBottom: '1px solid var(--ica-tertiary-opacity-border)', padding: '8px 12px', fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)' }}>
-              <div>Enable</div>
-              <div>Status</div>
-              <div>Note Type</div>
-            </div>
-            {noteTypes.map((nt, i) => {
-              const userCount = (practiceNoteAccess[nt] || []).length;
-              const isSelected = selectedNote === nt;
-              return (
-                <div
-                  key={nt}
-                  onClick={() => setSelectedNote(nt)}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '48px 80px 1fr',
-                    alignItems: 'center',
-                    padding: '8px 12px',
-                    background: isSelected ? 'var(--ica-primary-subtle)' : i % 2 === 0 ? 'var(--ica-secondary-subtle)' : 'var(--ica-color-app-surface)',
-                    borderBottom: '1px solid var(--ica-color-border-alt)',
-                    cursor: 'pointer',
-                    fontSize: 'var(--font-size-14)',
-                  }}
-                >
-                  <div style={{ textAlign: 'center' }}>
-                    {userCount > 0 && <span style={{ color: 'var(--ica-tertiary)', fontSize: 16 }}>✓</span>}
-                  </div>
-                  <div style={{ fontSize: 'var(--font-size-12)', color: userCount > 0 ? 'var(--ica-success-on-surface)' : 'var(--ica-secondary-active)' }}>
-                    {userCount > 0 ? `Active (${userCount})` : 'Disabled'}
-                  </div>
-                  <div style={{ fontWeight: isSelected ? 'var(--ica-font-weight-700)' : 'normal' }}>{nt}</div>
-                </div>
-              );
-            })}
+        {/* Sidebar + content */}
+        <div className="s-grid">
+          <div className="s-sidebar">
+            {SIDEBAR.map(item => (
+              <div
+                key={item.key}
+                className={`s-sidebar-item${activeSidebarItem === item.key ? ' active' : ''}`}
+                onClick={() => setActiveSidebarItem(item.key)}
+              >
+                {item.label}
+              </div>
+            ))}
           </div>
 
-          {/* Right panel — user access for selected note */}
-          <div>
-            {!selectedNote ? (
-              <div style={{ padding: 'var(--ica-spacing-32)', textAlign: 'center', background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-8)', color: 'var(--ica-secondary-active)', fontSize: 'var(--font-size-14)' }}>
-                Select a note type to configure staff access
+          <div className="s-content">
+            <div className="content-card">
+              <div className="section-heading">Note Settings</div>
+              <div style={{ fontSize: 'var(--font-size-14)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-4)' }}>
+                Show these types of notes
               </div>
-            ) : (
-              <div style={{ background: 'var(--ica-color-app-surface)', border: '1px solid var(--ica-color-border)', borderRadius: 'var(--ica-border-radius-8)', overflow: 'hidden' }}>
-                {/* Panel header */}
-                <div style={{ padding: 'var(--ica-spacing-14) var(--ica-spacing-16)', borderBottom: '1px solid var(--ica-color-border)', background: 'var(--ica-secondary-subtle)' }}>
-                  <div style={{ fontSize: 'var(--font-size-16)', fontWeight: 'var(--ica-font-weight-700)' }}>{selectedNote}</div>
-                  <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)', marginTop: 2 }}>
-                    {(practiceNoteAccess[selectedNote] || []).length} of {allStaff.length} staff have access
-                  </div>
-                </div>
 
-                {/* Staff toggles */}
-                {allStaff.map((s, i) => {
-                  const hasAccess = (practiceNoteAccess[selectedNote] || []).includes(s.id);
-                  return (
-                    <div
-                      key={s.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: 'var(--ica-spacing-12) var(--ica-spacing-16)',
-                        background: i % 2 === 0 ? 'var(--ica-color-app-surface)' : 'var(--ica-secondary-subtle)',
-                        borderBottom: i < allStaff.length - 1 ? '1px solid var(--ica-color-border-alt)' : 'none',
-                      }}
-                    >
-                      <div>
-                        <div style={{ fontSize: 'var(--font-size-14)', fontWeight: 'var(--ica-font-weight-700)' }}>{s.name}</div>
-                        <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>{s.role}</div>
-                      </div>
-                      <div onClick={() => toggleUserForNote(selectedNote, s.id)} style={{ cursor: 'pointer' }}>
-                        <Toggle controlValue={hasAccess} size="medium" />
-                      </div>
-                    </div>
-                  );
-                })}
+        <div className="grid-wrap">
+          <table className="kgrid" style={{ tableLayout: 'fixed' }}>
+            <colgroup>
+              <col style={{ width: 70 }} />
+              <col style={{ width: 130 }} />
+              <col style={{ width: 220 }} />
+              <col />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Enable</th>
+                <th>Status</th>
+                <th>Note Type</th>
+                <th>Clinicians with Access</th>
+              </tr>
+            </thead>
+            <tbody>
+              {noteTypes.map((nt, i) => {
+                const enabled = enabledNotes[nt.key];
 
-                {/* Footer note */}
-                <div style={{ padding: 'var(--ica-spacing-10) var(--ica-spacing-16)', borderTop: '1px solid var(--ica-color-border)', background: 'var(--ica-secondary-subtle)', fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>
-                  Changes here are reflected immediately in the Program wizard → Staff step.
-                </div>
-              </div>
-            )}
-          </div>
+                return (
+                  <tr key={nt.key} style={{ opacity: enabled ? 1 : 0.6 }}>
+                    {/* Enable checkbox */}
+                    <td style={{ textAlign: 'center' }}>
+                      <input
+                        type="checkbox"
+                        checked={enabled}
+                        onChange={() => setEnabledNotes(e => ({ ...e, [nt.key]: !e[nt.key] }))}
+                        style={{ width: 16, height: 16, accentColor: 'var(--ica-tertiary)', cursor: 'pointer' }}
+                      />
+                    </td>
+
+                    {/* Status */}
+                    <td style={{ fontSize: 'var(--font-size-12)', color: enabled ? 'var(--ica-success-on-surface)' : 'var(--ica-secondary-active)' }}>
+                      {enabled ? nt.status : 'Disabled'}
+                    </td>
+
+                    {/* Note Type */}
+                    <td style={{ fontWeight: 'var(--ica-font-weight-700)', fontSize: 'var(--font-size-14)' }}>{nt.key}</td>
+
+                    {/* Clinicians picker */}
+                    <td style={{ position: 'relative' }} onClick={e => e.stopPropagation()}>
+                      <SearchableMultiSelect
+                        value={practiceNoteAccess[nt.key] || []}
+                        onChange={newIds => onUpdate({ ...practiceNoteAccess, [nt.key]: newIds })}
+                        options={allStaff.map(s => ({ value: s.id, label: s.name }))}
+                        placeholder="No clinicians assigned"
+                      />
+                      </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
+            </div>{/* content-card */}
+          </div>{/* s-content */}
+        </div>{/* s-grid */}
       </div>
     );
   }
@@ -7909,7 +8118,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   ============================================================ */
   function App() {
     const [scene, setScene] = useState('settings');
-    const [showSetupWizard, setShowSetupWizard] = useState(true); // Start with wizard open
+    const [showSetupWizard, setShowSetupWizard] = useState(true);
+    const [showDrawer, setShowDrawer] = useState(false);
 
     // ============================================================
     // Shared Practice Settings state — lives here so both
@@ -7972,69 +8182,58 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           </div>
         </header>
 
-        {/* Scene Switcher */}
-        <div className="scene-switcher">
-          <button
-            className="scene-btn"
-            onClick={() => setShowSetupWizard(true)}
-            style={{ background: 'var(--ica-success)', color: 'white', borderColor: 'var(--ica-success)' }}
-          >
+        {/* Demo Drawer Toggle */}
+        <div className="demo-toggle" onClick={() => setShowDrawer(true)}>Demo Controls</div>
+
+        {/* Demo Drawer */}
+        {showDrawer && <div style={{ position: 'fixed', inset: 0, zIndex: 1150 }} onClick={() => setShowDrawer(false)} />}
+        <div className={`demo-drawer${showDrawer ? ' open' : ''}`}>
+          <div className="demo-drawer-header">
+            <span>Demo Controls</span>
+            <span className="demo-close" onClick={() => setShowDrawer(false)}>×</span>
+          </div>
+          <button className="demo-btn demo-btn-primary" onClick={() => { setShowSetupWizard(true); setShowDrawer(false); }}>
             ✦ Setup Wizard
           </button>
-          <button
-            className={`scene-btn${scene === 'settings' ? ' active' : ''}`}
-            onClick={() => setScene('settings')}
-          >
-            Settings: Programs
-          </button>
-          <button
-            className={`scene-btn${scene === 'note-settings' ? ' active' : ''}`}
-            onClick={() => setScene('note-settings')}
-          >
-            Settings: Note Settings
-          </button>
-          <button
-            className={`scene-btn${scene === 'staff' ? ' active' : ''}`}
-            onClick={() => setScene('staff')}
-          >
-            Staff Assignment
-          </button>
-          <button
-            className={`scene-btn${scene === 'chart' ? ' active' : ''}`}
-            onClick={() => setScene('chart')}
-          >
-            Chart: Enrollments
-          </button>
-          <button
-            className={`scene-btn${scene === 'start-note' ? ' active' : ''}`}
-            onClick={() => setScene('start-note')}
-          >
-            Start Note
-          </button>
-          <button
-            className={`scene-btn${scene === 'prp-note' ? ' active' : ''}`}
-            onClick={() => setScene('prp-note')}
-          >
-            PRP Worker Note
-          </button>
-          <button
-            className={`scene-btn${scene === 'coordinator' ? ' active' : ''}`}
-            onClick={() => setScene('coordinator')}
-          >
-            Coordinator Dashboard
-          </button>
-          <button
-            className={`scene-btn${scene === 'month-close' ? ' active' : ''}`}
-            onClick={() => setScene('month-close')}
-          >
-            Month Close
-          </button>
-          <button
-            className={`scene-btn${scene === 'audit' ? ' active' : ''}`}
-            onClick={() => setScene('audit')}
-          >
-            Audit Export
-          </button>
+          <div style={{ padding: 'var(--ica-spacing-10) var(--ica-spacing-20) var(--ica-spacing-4)', fontSize: 'var(--font-size-10)', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '1px' }}>Settings</div>
+          <button className={`demo-btn${scene === 'settings' ? ' active' : ''}`} onClick={() => { setScene('settings'); setShowDrawer(false); }}>Programs</button>
+          <button className={`demo-btn${scene === 'note-settings' ? ' active' : ''}`} onClick={() => { setScene('settings'); setShowDrawer(false); }}>Note Settings</button>
+          <div style={{ padding: 'var(--ica-spacing-10) var(--ica-spacing-20) var(--ica-spacing-4)', fontSize: 'var(--font-size-10)', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '1px' }}>Workflows</div>
+          <button className={`demo-btn${scene === 'staff' ? ' active' : ''}`} onClick={() => { setScene('staff'); setShowDrawer(false); }}>Staff Assignment</button>
+          <button className={`demo-btn${scene === 'chart' ? ' active' : ''}`} onClick={() => { setScene('chart'); setShowDrawer(false); }}>Chart: Enrollments</button>
+          <button className={`demo-btn${scene === 'start-note' ? ' active' : ''}`} onClick={() => { setScene('start-note'); setShowDrawer(false); }}>Start Note</button>
+          <button className={`demo-btn${scene === 'prp-note' ? ' active' : ''}`} onClick={() => { setScene('prp-note'); setShowDrawer(false); }}>PRP Worker Note</button>
+          <button className={`demo-btn${scene === 'coordinator' ? ' active' : ''}`} onClick={() => { setScene('coordinator'); setShowDrawer(false); }}>Coordinator Dashboard</button>
+          <button className={`demo-btn${scene === 'month-close' ? ' active' : ''}`} onClick={() => { setScene('month-close'); setShowDrawer(false); }}>Month Close</button>
+          <button className={`demo-btn${scene === 'audit' ? ' active' : ''}`} onClick={() => { setScene('audit'); setShowDrawer(false); }}>Audit Export</button>
+          <div style={{ margin: 'var(--ica-spacing-16) var(--ica-spacing-20) 0', borderTop: '1px solid rgba(255,255,255,0.1)' }} />
+          <div style={{ padding: 'var(--ica-spacing-12) var(--ica-spacing-20) var(--ica-spacing-4)', fontSize: 'var(--font-size-10)', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '1px' }}>
+            Open Questions ({[
+              { area: 'Billing Engine', question: 'Are Unit-based, Per-diem threshold, and Monthly threshold sufficient? Do we need other billing engines?', status: 'open' },
+              { area: 'Billing Engine', question: 'For Monthly threshold, where should the minimum visit count be configured? Currently in Step 2.', status: 'open' },
+              { area: 'NPI/MA', question: 'Should NPIs and MA numbers be tied to specific sites, or can they be practice-wide?', status: 'open' },
+              { area: 'Modifier Source', question: 'Is "Enrollment level and guardian status" the only modifier source for PRP?', status: 'open' },
+              { area: 'Clocks/Rules', question: 'Should time-based rules be reusable across programs, or always program-specific?', status: 'open' },
+              { area: 'Diagnosis Scope', question: 'How should diagnosis lists be scoped per program? Franco mentioned whitelisting ICD chapters.', status: 'open' },
+              { area: 'Clinical Scope — Tim', question: 'The two-step flow of "pick forms" then "set enrollment trigger" feels disconnected. Should these be combined?', status: 'open' },
+              { area: 'Staff Credentialing', question: 'PP-1 uses discipline-based access. This prototype uses per-user. Decision needed before build.', status: 'open' },
+            ].filter(q => q.status === 'open').length})
+          </div>
+          {[
+            { area: 'Billing Engine', question: 'Are Unit-based, Per-diem threshold, and Monthly threshold sufficient? Do we need other billing engines?', status: 'open' },
+            { area: 'Billing Engine', question: 'For Monthly threshold, where should the minimum visit count be configured? Currently in Step 2.', status: 'open' },
+            { area: 'NPI/MA', question: 'Should NPIs and MA numbers be tied to specific sites, or can they be practice-wide?', status: 'open' },
+            { area: 'Modifier Source', question: 'Is "Enrollment level and guardian status" the only modifier source for PRP?', status: 'open' },
+            { area: 'Clocks/Rules', question: 'Should time-based rules be reusable across programs, or always program-specific?', status: 'open' },
+            { area: 'Diagnosis Scope', question: 'How should diagnosis lists be scoped per program? Franco mentioned whitelisting ICD chapters.', status: 'open' },
+            { area: 'Clinical Scope — Tim', question: 'The two-step flow of "pick forms" then "set enrollment trigger" feels disconnected. Should these be combined?', status: 'open' },
+            { area: 'Staff Credentialing', question: 'PP-1 uses discipline-based access. This prototype uses per-user. Decision needed before build.', status: 'open' },
+          ].map((q, i) => (
+            <div key={i} style={{ margin: '0 var(--ica-spacing-12) var(--ica-spacing-8)', padding: 'var(--ica-spacing-10)', background: 'rgba(255,255,255,0.06)', borderRadius: 'var(--ica-border-radius-6)', borderLeft: '3px solid #f59e0b' }}>
+              <div style={{ fontSize: 'var(--font-size-10)', fontWeight: 'var(--ica-font-weight-700)', color: '#f59e0b', marginBottom: 'var(--ica-spacing-4)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{q.area}</div>
+              <div style={{ fontSize: 'var(--font-size-12)', color: 'rgba(255,255,255,0.75)', lineHeight: 1.4 }}>{q.question}</div>
+            </div>
+          ))}
         </div>
 
         {/* Body */}
@@ -8056,26 +8255,20 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
           {/* Main */}
           <div className="app-main">
-            {scene === 'settings' && <SettingsScene />}
-            {scene === 'note-settings' && (
-              <NoteSettingsScene
-                practiceNoteAccess={practiceNoteAccessState}
-                onUpdate={setPracticeNoteAccessState}
-                allStaff={allPracticeStaff}
-              />
-            )}
-            {scene === 'staff' && <StaffScene />}
-            {scene === 'chart' && <ChartScene />}
-            {scene === 'start-note' && <StartNoteScene />}
-            {scene === 'prp-note' && <PRPWorkerNoteScene />}
-            {scene === 'coordinator' && <CoordinatorScene />}
-            {scene === 'month-close' && <MonthCloseScene />}
-            {scene === 'audit' && <AuditScene />}
+            {scene === 'settings' && <SettingsScene onAddProgram={() => setShowSetupWizard(true)} practiceNoteAccess={practiceNoteAccessState} onUpdateNoteAccess={setPracticeNoteAccessState} allStaff={allPracticeStaff} />}
+            {/* Scrollable scenes */}
+            <div style={{ flex: 1, overflowY: 'auto', display: scene === 'settings' ? 'none' : 'block' }}>
+              {scene === 'staff' && <StaffScene />}
+              {scene === 'chart' && <ChartScene />}
+              {scene === 'start-note' && <StartNoteScene />}
+              {scene === 'prp-note' && <PRPWorkerNoteScene />}
+              {scene === 'coordinator' && <CoordinatorScene />}
+              {scene === 'month-close' && <MonthCloseScene />}
+              {scene === 'audit' && <AuditScene />}
+            </div>
           </div>
         </div>
 
-        {/* Demo Control Box - Outstanding Questions */}
-        <DemoControlBox />
       </div>
     );
   }

@@ -1127,7 +1127,7 @@
     .demo-close:hover { color: white; }
     .demo-btn {
       padding: var(--ica-spacing-10) var(--ica-spacing-20);
-      font-size: var(--font-size-13); font-weight: var(--ica-font-weight-700);
+      font-size: var(--font-size-12); font-weight: var(--ica-font-weight-700);
       color: rgba(255,255,255,0.75); cursor: pointer; user-select: none;
       border-left: 3px solid transparent; transition: all 0.1s; font-family: var(--font-lato);
       background: none; border-top: none; border-right: none; border-bottom: none; width: 100%; text-align: left;
@@ -5254,6 +5254,28 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                     />
                   </div>
                 </div>
+                <div className="field">
+                  <label className="field-label">Scope</label>
+                  <SingleSelect
+                    value={rule.scope || 'all'}
+                    onChange={(scope) => onUpdate({ ...rule, scope, scopeValue: '' })}
+                    options={[
+                      { value: 'all', label: 'All codes in this program' },
+                      { value: 'cpt', label: 'Specific CPT code' },
+                      { value: 'pos', label: 'Specific POS code' },
+                    ]}
+                  />
+                  {(rule.scope === 'cpt' || rule.scope === 'pos') && (
+                    <input
+                      type="text"
+                      className="f-input"
+                      value={rule.scopeValue || ''}
+                      placeholder={rule.scope === 'cpt' ? 'e.g., H2018' : 'e.g., 49'}
+                      onChange={(e) => onUpdate({ ...rule, scopeValue: e.target.value })}
+                      style={{ marginTop: 'var(--ica-spacing-8)' }}
+                    />
+                  )}
+                </div>
               </>
             )}
 
@@ -5312,7 +5334,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       // Step 2: POS & Sites
       posOverrides: { onsite: '52', offsite: '15' },
       sites: ['annapolis', 'glen-burnie'],
-      codes: ['H0002-HA', 'H0002-HB', 'H2016', 'H2018', '90889-HG', '00000'],
+      codes: ['H0002-HB', 'H2016', 'H2018', '90889-HG', '00000'],
       // Step 3: Time-based rules (clocks)
       clocks: [
         { name: 'Complete Evaluation due', from: 'Enrollment start', days: 30, daysMinor: 14, lapse: 'Block release', code: 'H2018' },
@@ -5322,7 +5344,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         { name: 'Coordination of care', from: 'Last coordination note', months: 6, monthsMinor: null, lapse: 'Warn', code: null },
       ],
       // Step 4: Conditional rules — NEW STRUCTURE
-      appliedRules: ['auth-2', 'field-2', 'artifact-1'],  // IDs from library
+      appliedRules: ['auth-2', 'field-2', 'field-3', 'artifact-1'],  // IDs from library
       programRules: [],  // Rules created specifically for this program
       // Step 5: Rates
       rates: [
@@ -5358,10 +5380,24 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       noteAccess: {}, // { [noteType]: [staffId, ...] }
       // Step 1 addition: conflicting programs
       conflictingPrograms: ['ACT', 'TCM'],
+      // Per-code encounter settings (Change 1)
+      codeSettings: {
+        'H2016': 'both',
+        'H0002-HA': 'onsite-only',
+        'H0002-HB': 'onsite-only',
+        'H2018': 'monthly-only',
+        'H2018 U3 POS 49': 'monthly-only',
+        'H2018 U3 POS 52': 'monthly-only',
+        'H2018 U3 POS 15': 'monthly-only',
+        'H2018 U2 POS 15': 'monthly-only',
+        '90889-HG': 'both',
+      },
       // Countability (Step 3 addition)
       countability: {
-        minOnsite: 60,
-        minOffsite: 15,
+        adultMin: 3,
+        adultMax: 6,
+        childMin: 2,
+        childMax: 3,
         maxPerSettingPerDay: 1,
         excludedLocations: ['Hospital / Institution', 'Adult Day Care'],
         telehealthCap: 50,
@@ -5526,7 +5562,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
     // Available service codes (from practice settings)
     const availableServiceCodes = [
-      { value: 'H0002-HA', label: 'H0002-HA - Rehabilitation assessment (HA)' },
+      { value: 'H0002-HA', label: 'H0002-HA - Rehabilitation assessment (HA) ⚠️', warning: 'Carolon MD does not currently pay HA modifier claims. Confirm with payer before using.' },
       { value: 'H0002-HB', label: 'H0002-HB - Rehabilitation assessment (HB)' },
       { value: 'H2016', label: 'H2016 - Comprehensive community support services' },
       { value: 'H2017', label: 'H2017 - Psychosocial rehabilitation services' },
@@ -5633,6 +5669,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         description: 'Auto-add HG modifier when service is group-based', params: { field: 'modifier', value: 'HG', condition: 'group' } },
       { id: 'field-2', name: 'POS 52 for onsite, 15 for offsite', type: 'field', category: 'Claim Fields',
         description: 'Set Place of Service based on encounter location', params: { field: 'pos', onsite: '52', offsite: '15' } },
+      { id: 'field-3', name: 'Referring NPI (17b) on H2018 monthly claims only', type: 'field', category: 'Claim Fields',
+        description: 'Populate box 17b with enrollment referring provider NPI on H2018 monthly claims (POS 49) only — not on daily H2016 or assessment claims',
+        params: { field: 'referring-npi', value: 'Enrollment referring provider', condition: 'H2018 or POS 49' } },
       
       // Code mapping rules  
       { id: 'map-1', name: 'PRP Encounter → H2016 (2+ hrs)', type: 'code-mapping', category: 'Service Code Mapping',
@@ -5963,6 +6002,39 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                   </div>
                 )}
 
+                {/* Per-Code Encounter Settings */}
+                {form.billingEngine === 'monthly-threshold' && form.codes.length > 0 && (
+                  <div style={{ background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-8)', padding: 'var(--ica-spacing-16)', marginBottom: 'var(--ica-spacing-16)' }}>
+                    <div style={{ fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-12)' }}>
+                      Per-Code Encounter Settings
+                    </div>
+                    <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-12)' }}>
+                      Specify which encounter types each code may be billed on.
+                    </div>
+                    {/* Grid header */}
+                    <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr', gap: 'var(--ica-spacing-8)', alignItems: 'center', paddingBottom: 'var(--ica-spacing-8)', borderBottom: '1px solid var(--ica-color-border)', marginBottom: 'var(--ica-spacing-8)' }}>
+                      <div style={{ fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-secondary-active)' }}>Code</div>
+                      <div style={{ fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-secondary-active)' }}>Allowed Settings</div>
+                    </div>
+                    {/* Grid rows — one per selected code */}
+                    {form.codes.map(code => (
+                      <div key={code} style={{ display: 'grid', gridTemplateColumns: '160px 1fr', gap: 'var(--ica-spacing-8)', alignItems: 'center', marginBottom: 'var(--ica-spacing-8)' }}>
+                        <div style={{ fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)', fontFamily: 'monospace', color: 'var(--ica-color-on-app-surface)' }}>{code}</div>
+                        <SingleSelect
+                          value={form.codeSettings[code] || 'both'}
+                          onChange={v => setForm(f => ({ ...f, codeSettings: { ...f.codeSettings, [code]: v } }))}
+                          options={[
+                            { value: 'both', label: 'Both (on-site and off-site)' },
+                            { value: 'onsite-only', label: 'On-site only' },
+                            { value: 'offsite-only', label: 'Off-site only' },
+                            { value: 'monthly-only', label: 'Monthly claim only' },
+                          ]}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 {/* Monthly Threshold Configuration */}
                 {form.billingEngine === 'monthly-threshold' && (
                   <div style={{ background: 'var(--ica-info-subtle)', borderRadius: 'var(--ica-border-radius-8)', padding: 'var(--ica-spacing-16)', marginBottom: 'var(--ica-spacing-16)', border: '1px solid var(--ica-info)' }}>
@@ -5978,9 +6050,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                       <div className="field-hint" style={{ marginBottom: 'var(--ica-spacing-8)' }}>Which encounter types count toward the monthly threshold?</div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ica-spacing-8)' }}>
                         {[
-                          { value: 'H2016', label: 'H2016 PRP Encounter', default: true },
-                          { value: 'H0002-HA', label: 'H0002 HA Assessment', default: false },
-                          { value: 'H0002-HB', label: 'H0002 HB Assessment', default: false },
+                          { value: 'onsite', label: 'On-site (POS 52)', default: true },
+                          { value: 'offsite', label: 'Off-site (POS 15)', default: true },
                         ].map(et => (
                           <label key={et.value} style={{ 
                             display: 'flex', 
@@ -6000,31 +6071,33 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                       </div>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--ica-spacing-12)' }}>
-                      <div className="field">
-                        <label className="field-label" style={{ fontSize: 'var(--font-size-12)' }}>Blended (POS 49)</label>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-6)' }}>
-                          <input type="number" className="f-input" defaultValue={6} min={1} max={31} style={{ width: 60 }} />
-                          <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>min</span>
-                        </div>
-                      </div>
-                      <div className="field">
-                        <label className="field-label" style={{ fontSize: 'var(--font-size-12)' }}>Onsite Only (POS 52)</label>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-6)' }}>
-                          <input type="number" className="f-input" defaultValue={3} min={1} max={31} style={{ width: 60 }} />
-                          <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>min</span>
-                        </div>
-                      </div>
-                      <div className="field">
-                        <label className="field-label" style={{ fontSize: 'var(--font-size-12)' }}>Offsite Only (POS 15)</label>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-6)' }}>
-                          <input type="number" className="f-input" defaultValue={5} min={1} max={31} style={{ width: 60 }} />
-                          <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>min</span>
-                        </div>
-                      </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr auto auto auto auto', gap: 'var(--ica-spacing-8)', alignItems: 'center', marginBottom: 'var(--ica-spacing-4)' }}>
+                      <div />
+                      <div style={{ fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-secondary-active)', textAlign: 'center', minWidth: 56 }}>Min</div>
+                      <div />
+                      <div style={{ fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-secondary-active)', textAlign: 'center', minWidth: 56 }}>Max</div>
+                      <div />
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr auto auto auto auto', gap: 'var(--ica-spacing-8)', alignItems: 'center', marginBottom: 'var(--ica-spacing-8)' }}>
+                      <div style={{ fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)' }}>Adults (18+)</div>
+                      <input type="number" className="f-input" value={form.countability.adultMin} min={1} max={31} style={{ width: 56, textAlign: 'center' }}
+                        onChange={e => setForm(f => ({ ...f, countability: { ...f.countability, adultMin: parseInt(e.target.value) || 1 }}))} />
+                      <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>–</span>
+                      <input type="number" className="f-input" value={form.countability.adultMax} min={1} max={31} style={{ width: 56, textAlign: 'center' }}
+                        onChange={e => setForm(f => ({ ...f, countability: { ...f.countability, adultMax: parseInt(e.target.value) || 1 }}))} />
+                      <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>encounters</span>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr auto auto auto auto', gap: 'var(--ica-spacing-8)', alignItems: 'center' }}>
+                      <div style={{ fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)' }}>Children (under 18)</div>
+                      <input type="number" className="f-input" value={form.countability.childMin} min={1} max={31} style={{ width: 56, textAlign: 'center' }}
+                        onChange={e => setForm(f => ({ ...f, countability: { ...f.countability, childMin: parseInt(e.target.value) || 1 }}))} />
+                      <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>–</span>
+                      <input type="number" className="f-input" value={form.countability.childMax} min={1} max={31} style={{ width: 56, textAlign: 'center' }}
+                        onChange={e => setForm(f => ({ ...f, countability: { ...f.countability, childMax: parseInt(e.target.value) || 1 }}))} />
+                      <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>encounters</span>
                     </div>
                     <div className="field-hint" style={{ marginTop: 'var(--ica-spacing-10)' }}>
-                      Thresholds can differ by level (U2/U3). Configure per-rate thresholds in Step 5 (Rates).
+                      Age determined by patient's month and year of birth. Adults (U3 modifier) need {form.countability.adultMin}–{form.countability.adultMax} encounters. Children (U2 modifier, under 18) need {form.countability.childMin}–{form.countability.childMax} encounters.
                     </div>
                   </div>
                 )}
@@ -6233,20 +6306,28 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
                     <div className="field-row" style={{ marginBottom: 'var(--ica-spacing-16)' }}>
                       <div className="field">
-                        <label className="field-label">Min Duration — Onsite</label>
+                        <label className="field-label">Min Encounters — Adults (18+)</label>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)' }}>
-                          <input type="number" className="f-input" value={form.countability.minOnsite} style={{ width: 80 }}
-                            onChange={e => setForm(f => ({ ...f, countability: { ...f.countability, minOnsite: parseInt(e.target.value) || 0 }}))} />
-                          <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>minutes</span>
+                          <input type="number" className="f-input" value={form.countability.adultMin} style={{ width: 80 }}
+                            onChange={e => setForm(f => ({ ...f, countability: { ...f.countability, adultMin: parseInt(e.target.value) || 1 }}))} />
+                          <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>min</span>
+                          <input type="number" className="f-input" value={form.countability.adultMax} style={{ width: 80 }}
+                            onChange={e => setForm(f => ({ ...f, countability: { ...f.countability, adultMax: parseInt(e.target.value) || 1 }}))} />
+                          <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>max</span>
                         </div>
+                        <div className="field-hint">U3 modifier (adult)</div>
                       </div>
                       <div className="field">
-                        <label className="field-label">Min Duration — Offsite</label>
+                        <label className="field-label">Min Encounters — Children (under 18)</label>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)' }}>
-                          <input type="number" className="f-input" value={form.countability.minOffsite} style={{ width: 80 }}
-                            onChange={e => setForm(f => ({ ...f, countability: { ...f.countability, minOffsite: parseInt(e.target.value) || 0 }}))} />
-                          <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>minutes</span>
+                          <input type="number" className="f-input" value={form.countability.childMin} style={{ width: 80 }}
+                            onChange={e => setForm(f => ({ ...f, countability: { ...f.countability, childMin: parseInt(e.target.value) || 1 }}))} />
+                          <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>min</span>
+                          <input type="number" className="f-input" value={form.countability.childMax} style={{ width: 80 }}
+                            onChange={e => setForm(f => ({ ...f, countability: { ...f.countability, childMax: parseInt(e.target.value) || 1 }}))} />
+                          <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>max</span>
                         </div>
+                        <div className="field-hint">U2 modifier (minor)</div>
                       </div>
                     </div>
 
@@ -8217,6 +8298,10 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
               { area: 'Diagnosis Scope', question: 'How should diagnosis lists be scoped per program? Franco mentioned whitelisting ICD chapters.', status: 'open' },
               { area: 'Clinical Scope — Tim', question: 'The two-step flow of "pick forms" then "set enrollment trigger" feels disconnected. Should these be combined?', status: 'open' },
               { area: 'Staff Credentialing', question: 'PP-1 uses discipline-based access. This prototype uses per-user. Decision needed before build.', status: 'open' },
+              { area: 'HA Modifier — Maryland PRP', question: 'Carolon Maryland Medicaid currently rejects all H0002-HA claims because the HA modifier is not written into their claims processing script, despite appearing in the fee schedule. Template defaults have been updated to remove HA. When Carolon updates their script, this should be re-added. Source: Tracie Wood, Dec 3 billing meeting.', status: 'open' },
+              { area: 'Note Editor — Start/Stop Times', question: 'Medicare, United Healthcare, and several other payers require explicit start AND stop times on notes — the note timestamp alone is not sufficient. When the visit is telehealth, the platform being used must also be listed. This affects the note editor, not the program wizard. Source: Tracie Wood & Carolyn Reidy, Dec 3 billing meeting.', status: 'open' },
+              { area: 'Diagnosis Code Protection', question: 'Clinicians accidentally remove substance use diagnosis codes when writing mental health notes (and vice versa). There is no current safeguard. Per-program diagnosis scoping (PP-1 R10) should address this, but the specific protection mechanism for multi-program patients needs design. Source: Tracie Wood, Dec 3 billing meeting.', status: 'open' },
+              { area: 'H2016 $1 Ledger Handling', question: 'H2016 PRP encounter claims are submitted at $1.00 as a placeholder. This $1 should not appear as money owed on the patient account ledger. Currently a workaround in Classic (KB 925202). Plus needs a proper solution. Tracie Wood confirmed the workaround is not a true fix. Source: Tracie Wood & Carolyn Reidy, Dec 3 billing meeting.', status: 'open' },
             ].filter(q => q.status === 'open').length})
           </div>
           {[
@@ -8228,6 +8313,10 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             { area: 'Diagnosis Scope', question: 'How should diagnosis lists be scoped per program? Franco mentioned whitelisting ICD chapters.', status: 'open' },
             { area: 'Clinical Scope — Tim', question: 'The two-step flow of "pick forms" then "set enrollment trigger" feels disconnected. Should these be combined?', status: 'open' },
             { area: 'Staff Credentialing', question: 'PP-1 uses discipline-based access. This prototype uses per-user. Decision needed before build.', status: 'open' },
+            { area: 'HA Modifier — Maryland PRP', question: 'Carolon Maryland Medicaid currently rejects all H0002-HA claims because the HA modifier is not written into their claims processing script, despite appearing in the fee schedule. Template defaults have been updated to remove HA. When Carolon updates their script, this should be re-added. Source: Tracie Wood, Dec 3 billing meeting.', status: 'open' },
+            { area: 'Note Editor — Start/Stop Times', question: 'Medicare, United Healthcare, and several other payers require explicit start AND stop times on notes — the note timestamp alone is not sufficient. When the visit is telehealth, the platform being used must also be listed. This affects the note editor, not the program wizard. Source: Tracie Wood & Carolyn Reidy, Dec 3 billing meeting.', status: 'open' },
+            { area: 'Diagnosis Code Protection', question: 'Clinicians accidentally remove substance use diagnosis codes when writing mental health notes (and vice versa). There is no current safeguard. Per-program diagnosis scoping (PP-1 R10) should address this, but the specific protection mechanism for multi-program patients needs design. Source: Tracie Wood, Dec 3 billing meeting.', status: 'open' },
+            { area: 'H2016 $1 Ledger Handling', question: 'H2016 PRP encounter claims are submitted at $1.00 as a placeholder. This $1 should not appear as money owed on the patient account ledger. Currently a workaround in Classic (KB 925202). Plus needs a proper solution. Tracie Wood confirmed the workaround is not a true fix. Source: Tracie Wood & Carolyn Reidy, Dec 3 billing meeting.', status: 'open' },
           ].map((q, i) => (
             <div key={i} style={{ margin: '0 var(--ica-spacing-12) var(--ica-spacing-8)', padding: 'var(--ica-spacing-10)', background: 'rgba(255,255,255,0.06)', borderRadius: 'var(--ica-border-radius-6)', borderLeft: '3px solid #f59e0b' }}>
               <div style={{ fontSize: 'var(--font-size-10)', fontWeight: 'var(--ica-font-weight-700)', color: '#f59e0b', marginBottom: 'var(--ica-spacing-4)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{q.area}</div>
@@ -8318,6 +8407,26 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       {
         area: 'Staff Credentialing',
         question: 'PP-1 uses discipline-based access (e.g. "Counselor only"). This prototype uses per-user access for greater auditability — the admin explicitly selects which staff can open which note types. Decision needed before build: per-user is more auditable but requires manual updates when staff changes; discipline-based scales automatically.',
+        status: 'open'
+      },
+      {
+        area: 'HA Modifier — Maryland PRP',
+        question: 'Carolon Maryland Medicaid currently rejects all H0002-HA claims because the HA modifier is not written into their claims processing script, despite appearing in the fee schedule. Template defaults have been updated to remove HA. When Carolon updates their script, this should be re-added. Source: Tracie Wood, Dec 3 billing meeting.',
+        status: 'open'
+      },
+      {
+        area: 'Note Editor — Start/Stop Times',
+        question: 'Medicare, United Healthcare, and several other payers require explicit start AND stop times on notes — the note timestamp alone is not sufficient. When the visit is telehealth, the platform being used must also be listed. This affects the note editor, not the program wizard. Source: Tracie Wood & Carolyn Reidy, Dec 3 billing meeting.',
+        status: 'open'
+      },
+      {
+        area: 'Diagnosis Code Protection',
+        question: 'Clinicians accidentally remove substance use diagnosis codes when writing mental health notes (and vice versa). There is no current safeguard. Per-program diagnosis scoping (PP-1 R10) should address this, but the specific protection mechanism for multi-program patients needs design. Source: Tracie Wood, Dec 3 billing meeting.',
+        status: 'open'
+      },
+      {
+        area: 'H2016 $1 Ledger Handling',
+        question: 'H2016 PRP encounter claims are submitted at $1.00 as a placeholder. This $1 should not appear as money owed on the patient account ledger. Currently a workaround in Classic (KB 925202). Plus needs a proper solution. Tracie Wood confirmed the workaround is not a true fix. Source: Tracie Wood & Carolyn Reidy, Dec 3 billing meeting.',
         status: 'open'
       },
     ];

@@ -5337,11 +5337,12 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       codes: ['H0002-HB', 'H2016', 'H2018', '90889-HG', '00000'],
       // Step 3: Time-based rules (clocks)
       clocks: [
-        { name: 'Complete Evaluation due', from: 'Enrollment start', days: 30, daysMinor: 14, lapse: 'Block release', code: 'H2018' },
-        { name: 'Treatment plan due', from: 'Enrollment start', days: 30, daysMinor: null, lapse: 'Block release', code: 'H2018' },
-        { name: 'Plan review', from: 'Last plan review', months: 6, monthsMinor: 3, lapse: 'Warn', code: null },
-        { name: 'Referral validity', from: 'Referral assessment date', days: 60, daysMinor: null, lapse: 'Block enrollment', code: null },
-        { name: 'Coordination of care', from: 'Last coordination note', months: 6, monthsMinor: null, lapse: 'Warn', code: null },
+        { type: 'note', item: 'PRP Complete Evaluation', from: 'Enrollment start', days: 30, daysMinor: 14, lapse: ['Block release'] },
+        { type: 'note', item: 'Treatment Plan', from: 'Enrollment start', days: 30, daysMinor: null, lapse: ['Warn', 'Block release'] },
+        { type: 'note', item: 'Treatment Plan', from: 'Last plan review', days: 180, daysMinor: 90, lapse: ['Warn'] },
+        { type: 'form', item: 'Consent to treat', from: 'Enrollment start', days: 14, daysMinor: null, lapse: ['Packet incomplete'] },
+        { type: 'assessment', item: 'DLA-20 (adult)', from: 'Enrollment start', days: 90, daysMinor: null, lapse: ['Warn'] },
+        { type: 'encounter', item: 'any', from: 'Enrollment start', days: 30, daysMinor: null, lapse: ['Warn', 'Warn supervisor'] },
       ],
       // Step 4: Conditional rules — NEW STRUCTURE
       appliedRules: ['auth-2', 'field-2', 'field-3', 'artifact-1'],  // IDs from library
@@ -5653,6 +5654,43 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       'Authorization start', 'Referral assessment date', 'Last plan review', 'Last coordination note',
       'Form completed (DLA-20)', 'Discharge'
     ];
+
+    const deadlineTypeOptions = [
+      { value: 'note', label: 'Note Type' },
+      { value: 'form', label: 'Form' },
+      { value: 'assessment', label: 'Assessment' },
+      { value: 'encounter', label: 'Encounter' },
+    ];
+
+    const assessmentOptions = [
+      { value: 'DLA-20 (adult)', label: 'DLA-20 (adult)' },
+      { value: 'DLA-20 Youth', label: 'DLA-20 Youth' },
+      { value: 'PHQ-9', label: 'PHQ-9' },
+      { value: 'GAD-7', label: 'GAD-7' },
+      { value: 'Columbia Suicide Severity Rating', label: 'Columbia Suicide Severity Rating' },
+    ];
+
+    const encounterTypeOptions = [
+      { value: 'any', label: 'Any Encounter' },
+      { value: 'onsite', label: 'On-site Encounter' },
+      { value: 'offsite', label: 'Off-site Encounter' },
+    ];
+
+    // Get item options based on deadline type
+    const getDeadlineItemOptions = (type) => {
+      switch (type) {
+        case 'note':
+          return form.noteTypes.map(nt => ({ value: nt, label: nt }));
+        case 'form':
+          return form.forms.map(f => ({ value: f, label: f }));
+        case 'assessment':
+          return assessmentOptions;
+        case 'encounter':
+          return encounterTypeOptions;
+        default:
+          return [];
+      }
+    };
 
     const lapseOptions = [
       { value: 'Warn', label: 'Warn' },
@@ -6622,16 +6660,18 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 <div style={{ border: '1px solid var(--ica-color-border)', borderRadius: 'var(--ica-border-radius-8)' }}>
                   <table className="kgrid">
                     <colgroup>
+                      <col style={{ width: '120px' }} />
                       <col style={{ width: '180px' }} />
-                      <col style={{ width: '200px' }} />
-                      <col style={{ width: '100px' }} />
-                      <col style={{ width: '90px' }} />
+                      <col style={{ width: '160px' }} />
+                      <col style={{ width: '80px' }} />
+                      <col style={{ width: '70px' }} />
                       <col />
                       <col style={{ width: '40px' }} />
                     </colgroup>
                     <thead>
                       <tr>
-                        <th>Rule Name</th>
+                        <th>Type</th>
+                        <th>Item</th>
                         <th>Starts From</th>
                         <th>Due After</th>
                         <th>Minors</th>
@@ -6642,24 +6682,33 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                     <tbody>
                       {form.clocks.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="grid-empty">
+                          <td colSpan={7} className="grid-empty">
                             No rules yet. Click "+ Add rule" below.
                           </td>
                         </tr>
                       ) : form.clocks.map((clock, i) => (
                         <tr key={i}>
                           <td>
-                            <input
-                              type="text"
-                              className="f-input"
-                              value={clock.name}
-                              placeholder="e.g., Treatment plan due"
-                              onChange={e => {
+                            <SingleSelect
+                              value={clock.type || 'note'}
+                              onChange={v => {
                                 const clocks = [...form.clocks];
-                                clocks[i] = { ...clocks[i], name: e.target.value };
+                                clocks[i] = { ...clocks[i], type: v, item: '' };
                                 setForm(f => ({ ...f, clocks }));
                               }}
-                              style={{ height: 32, fontSize: 'var(--font-size-12)' }}
+                              options={deadlineTypeOptions}
+                            />
+                          </td>
+                          <td>
+                            <SingleSelect
+                              value={clock.item || ''}
+                              onChange={v => {
+                                const clocks = [...form.clocks];
+                                clocks[i] = { ...clocks[i], item: v };
+                                setForm(f => ({ ...f, clocks }));
+                              }}
+                              options={getDeadlineItemOptions(clock.type || 'note')}
+                              placeholder="Select..."
                             />
                           </td>
                           <td>
@@ -6685,7 +6734,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                                   clocks[i] = { ...clocks[i], days: parseInt(e.target.value) || 1 };
                                   setForm(f => ({ ...f, clocks }));
                                 }}
-                                style={{ width: 55, height: 32, fontSize: 'var(--font-size-12)', textAlign: 'center' }}
+                                style={{ width: 50, height: 32, fontSize: 'var(--font-size-12)', textAlign: 'center' }}
                               />
                               <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>d</span>
                             </div>
@@ -6703,20 +6752,21 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                                   clocks[i] = { ...clocks[i], daysMinor: e.target.value ? parseInt(e.target.value) : null };
                                   setForm(f => ({ ...f, clocks }));
                                 }}
-                                style={{ width: 50, height: 32, fontSize: 'var(--font-size-12)', textAlign: 'center' }}
+                                style={{ width: 45, height: 32, fontSize: 'var(--font-size-12)', textAlign: 'center' }}
                               />
                               <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>d</span>
                             </div>
                           </td>
                           <td>
-                            <SingleSelect
-                              value={clock.lapse}
+                            <SearchableMultiSelect
+                              value={Array.isArray(clock.lapse) ? clock.lapse : (clock.lapse ? [clock.lapse] : [])}
                               onChange={v => {
                                 const clocks = [...form.clocks];
                                 clocks[i] = { ...clocks[i], lapse: v };
                                 setForm(f => ({ ...f, clocks }));
                               }}
                               options={lapseOptions}
+                              placeholder="Select..."
                             />
                           </td>
                           <td style={{ textAlign: 'center' }}>
@@ -6749,7 +6799,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                   <span 
                     onClick={() => setForm(f => ({
                       ...f,
-                      clocks: [...f.clocks, { name: '', from: 'Enrollment start', days: 30, daysMinor: null, lapse: 'Warn', code: null }]
+                      clocks: [...f.clocks, { type: 'note', item: '', from: 'Enrollment start', days: 30, daysMinor: null, lapse: ['Warn'] }]
                     }))} 
                     style={{ 
                       cursor: 'pointer', 

@@ -1342,6 +1342,152 @@
     .chart-info { flex: 1; }
     .chart-name { font-size: var(--font-size-16); font-weight: var(--ica-font-weight-700); color: var(--ica-color-on-app-surface); }
     .chart-meta { font-size: var(--font-size-12); color: var(--ica-secondary-active); }
+    /* ---- Chart Room Scene ---- */
+    .chart-room { display: flex; flex-direction: column; height: 100%; }
+    .chart-tabs-bar {
+      display: flex; align-items: flex-end; padding: 0 var(--ica-spacing-24);
+      background: var(--ica-color-app-surface); border-bottom: 1px solid var(--ica-color-border);
+    }
+    .chart-tab {
+      padding: var(--ica-spacing-10) var(--ica-spacing-16); font-size: var(--font-size-14);
+      cursor: pointer; color: var(--ica-secondary-active); white-space: nowrap;
+      border-bottom: 2px solid transparent; position: relative; bottom: -1px;
+    }
+    .chart-tab.active { color: var(--ica-primary); font-weight: var(--ica-font-weight-700); border-bottom-color: var(--ica-primary); }
+    .chart-tab:hover:not(.active) { color: var(--ica-color-on-app-surface); }
+    .chart-content { flex: 1; display: flex; overflow: hidden; background: #b4c3d2; }
+    .chart-face { display: flex; flex: 1; overflow: hidden; }
+    .chart-sidebar {
+      width: 220px; min-width: 220px; overflow-y: auto;
+      background: var(--ica-color-app-surface); border-right: 1px solid var(--ica-color-border);
+      padding: var(--ica-spacing-12); display: flex; flex-direction: column; gap: var(--ica-spacing-4);
+    }
+    .chart-main { flex: 1; overflow-y: auto; padding: var(--ica-spacing-20); }
+    /* Collapsible sidebar sections */
+    .collapse-section { border-bottom: 1px solid var(--ica-color-border); }
+    .collapse-header {
+      display: flex; align-items: center; gap: var(--ica-spacing-8);
+      padding: var(--ica-spacing-8) var(--ica-spacing-4);
+      font-size: var(--font-size-12); font-weight: var(--ica-font-weight-700);
+      cursor: pointer; user-select: none; color: var(--ica-color-on-app-surface);
+    }
+    .collapse-header:hover { background: var(--ica-tertiary-opacity-hover); border-radius: var(--ica-border-radius-4); }
+    .collapse-arrow { width: 12px; height: 12px; transition: transform 0.15s; flex-shrink: 0; }
+    .collapse-header.collapsed .collapse-arrow { transform: rotate(-90deg); }
+    .collapse-body { padding: var(--ica-spacing-4) var(--ica-spacing-4) var(--ica-spacing-8); }
+    .collapse-body.hidden { display: none; }
+    .collapse-item { display: flex; align-items: flex-start; gap: var(--ica-spacing-6); padding: var(--ica-spacing-2) 0; font-size: var(--font-size-12); }
+    .collapse-bullet { width: 5px; height: 5px; border-radius: 50%; background: var(--ica-primary); margin-top: 5px; flex-shrink: 0; }
+    /* Accordion sections (demographics) */
+    .accordion-section { border: 1px solid var(--ica-color-border); border-radius: var(--ica-border-radius-8); margin-bottom: var(--ica-spacing-8); overflow: hidden; }
+    .accordion-header {
+      display: flex; align-items: center; gap: var(--ica-spacing-8);
+      padding: var(--ica-spacing-10) var(--ica-spacing-12);
+      font-size: var(--font-size-12); font-weight: var(--ica-font-weight-700);
+      cursor: pointer; user-select: none; background: var(--ica-secondary-subtle);
+    }
+    .accordion-arrow { width: 12px; height: 12px; transition: transform 0.15s; flex-shrink: 0; }
+    .accordion-header.collapsed .accordion-arrow { transform: rotate(-90deg); }
+    .accordion-body { padding: var(--ica-spacing-8) var(--ica-spacing-12); }
+    .accordion-body.hidden { display: none; }
+    /* Section heading with actions */
+    .section-heading { display: flex; align-items: center; justify-content: space-between; }
+    /* Note list */
+    .filter-row { display: flex; align-items: center; gap: var(--ica-spacing-12); }
+    .filter-label { font-size: var(--font-size-12); color: var(--ica-secondary-active); }
+    .note-list { display: flex; flex-direction: column; }
+    .note-row {
+      display: grid; grid-template-columns: 90px 160px 1fr 110px 32px 70px;
+      align-items: center; gap: var(--ica-spacing-8);
+      padding: var(--ica-spacing-8) var(--ica-spacing-4);
+      border-bottom: 1px solid var(--ica-color-border); font-size: var(--font-size-12);
+    }
+    .note-row:hover { background: var(--ica-tertiary-opacity-hover); }
+    .note-date { color: var(--ica-secondary-active); }
+    .note-type { font-weight: var(--ica-font-weight-700); }
+    .note-preview { color: var(--ica-secondary-active); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .note-clinician { display: flex; justify-content: center; }
+    .clinician-initials { width: 24px; height: 24px; border-radius: 50%; background: var(--ica-primary); color: white; font-size: var(--font-size-10); font-weight: var(--ica-font-weight-700); display: flex; align-items: center; justify-content: center; }
+    .note-status { font-size: var(--font-size-12); font-weight: var(--ica-font-weight-700); }
+    .note-status.signed { color: var(--ica-success-on-surface); }
+    .note-status.draft { color: var(--ica-warning-on-surface); }
+    .note-type-buttons { display: flex; flex-wrap: wrap; gap: var(--ica-spacing-8); padding-top: var(--ica-spacing-12); border-top: 1px solid var(--ica-color-border); }
+    /* Demographics */
+    .demographics-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ica-spacing-20); }
+    .demo-row { display: grid; grid-template-columns: 130px 1fr; gap: var(--ica-spacing-8); padding: var(--ica-spacing-4) 0; }
+    .demo-label { font-size: var(--font-size-12); color: var(--ica-secondary-active); }
+    .demo-value { font-size: var(--font-size-12); color: var(--ica-color-on-app-surface); }
+    /* Enrollment cards */
+    .enrollment-card { border: 1px solid var(--ica-color-border); border-radius: var(--ica-border-radius-8); padding: var(--ica-spacing-12); margin-bottom: var(--ica-spacing-12); }
+    .enrollment-header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--ica-spacing-8); }
+    .enrollment-name { font-size: var(--font-size-14); font-weight: var(--ica-font-weight-700); }
+    .enrollment-status-badge { font-size: var(--font-size-12); font-weight: var(--ica-font-weight-700); color: var(--ica-success-on-surface); }
+    .enrollment-grid { display: grid; grid-template-columns: 130px 1fr; gap: var(--ica-spacing-4) var(--ica-spacing-8); font-size: var(--font-size-12); }
+    .enrollment-grid-label { color: var(--ica-secondary-active); }
+    /* Progress widgets */
+    .deadline-banner {
+      display: flex; align-items: flex-start; gap: var(--ica-spacing-10);
+      background: var(--ica-warning-subtle); border: 1px solid var(--ica-warning);
+      border-radius: var(--ica-border-radius-8); padding: var(--ica-spacing-12) var(--ica-spacing-16);
+      font-size: var(--font-size-12); margin-bottom: var(--ica-spacing-20); color: var(--ica-warning-on-surface);
+    }
+    .widget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ica-spacing-20); }
+    .cr-widget { background: var(--ica-color-app-surface); border-radius: var(--ica-border-radius-12); padding: var(--ica-spacing-16); display: flex; flex-direction: column; gap: var(--ica-spacing-12); }
+    .cr-widget-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: var(--ica-spacing-8); border-bottom: 1px solid var(--ica-color-border); }
+    .cr-widget-title { font-size: var(--font-size-14); font-weight: var(--ica-font-weight-700); }
+    .cr-widget-action { font-size: var(--font-size-12); color: var(--ica-primary); cursor: pointer; }
+    /* Assessment chart */
+    .chart-container { height: 140px; position: relative; margin-bottom: var(--ica-spacing-10); }
+    .chart-svg { width: 100%; height: 100%; }
+    .severity-band { opacity: 0.08; }
+    .severity-band.severe { fill: var(--ica-error); }
+    .severity-band.moderate { fill: var(--ica-warning); }
+    .severity-band.mild { fill: var(--ica-info); }
+    .severity-band.minimal { fill: var(--ica-success); }
+    .chart-line { fill: none; stroke-width: 2; }
+    .chart-point { stroke: white; stroke-width: 2; }
+    .chart-legend { display: flex; gap: var(--ica-spacing-16); justify-content: center; }
+    .legend-item { display: flex; align-items: center; gap: var(--ica-spacing-6); font-size: var(--font-size-12); color: var(--ica-secondary-active); }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    /* Goals */
+    .goal-list { display: flex; flex-direction: column; gap: var(--ica-spacing-10); }
+    .goal-item { display: flex; flex-direction: column; gap: var(--ica-spacing-6); }
+    .goal-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ica-spacing-8); }
+    .goal-text { font-size: var(--font-size-12); flex: 1; }
+    .goal-status-badge { font-size: var(--font-size-12); font-weight: var(--ica-font-weight-700); white-space: nowrap; }
+    .goal-status-badge.achieved { color: var(--ica-success-on-surface); }
+    .goal-status-badge.active { color: var(--ica-primary); }
+    .goal-progress-bar { height: 6px; background: var(--ica-secondary-subtle); border-radius: 999px; overflow: hidden; border: 1px solid var(--ica-color-border); }
+    .goal-progress-fill { height: 100%; background: var(--ica-tertiary); border-radius: 999px; }
+    /* Program progress */
+    .prog-item { padding: var(--ica-spacing-10) 0; border-bottom: 1px solid var(--ica-color-border); }
+    .prog-item:last-child { border-bottom: none; }
+    .prog-item-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--ica-spacing-8); }
+    .prog-item-name { font-size: var(--font-size-12); font-weight: var(--ica-font-weight-700); }
+    .prog-item-dates { font-size: var(--font-size-12); color: var(--ica-secondary-active); }
+    .prog-stats { display: flex; gap: var(--ica-spacing-20); }
+    .prog-stat { display: flex; flex-direction: column; align-items: center; }
+    .prog-stat-value { font-size: var(--font-size-16); font-weight: var(--ica-font-weight-700); color: var(--ica-primary); }
+    .prog-stat-label { font-size: var(--font-size-12); color: var(--ica-secondary-active); }
+    /* Timeline */
+    .cr-timeline { display: flex; flex-direction: column; }
+    .cr-timeline-item { display: flex; gap: var(--ica-spacing-10); }
+    .cr-timeline-marker { display: flex; flex-direction: column; align-items: center; width: 16px; flex-shrink: 0; }
+    .cr-timeline-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ica-primary); margin-top: 4px; flex-shrink: 0; }
+    .cr-timeline-line { flex: 1; width: 1px; background: var(--ica-color-border); min-height: 16px; }
+    .cr-timeline-content { display: flex; flex-direction: column; gap: var(--ica-spacing-2); padding-bottom: var(--ica-spacing-10); flex: 1; }
+    .cr-timeline-date { font-size: var(--font-size-10); color: var(--ica-secondary-active); }
+    .cr-timeline-title { font-size: var(--font-size-12); font-weight: var(--ica-font-weight-700); }
+    .cr-timeline-desc { font-size: var(--font-size-12); color: var(--ica-secondary-active); }
+    /* New Note modal */
+    .cr-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+    .cr-modal { background: var(--ica-color-app-surface); border-radius: var(--ica-border-radius-12); width: 440px; max-height: 80vh; display: flex; flex-direction: column; overflow: hidden; }
+    .cr-modal-head { padding: var(--ica-spacing-16) var(--ica-spacing-24); border-bottom: 1px solid var(--ica-color-border); font-size: var(--font-size-16); font-weight: var(--ica-font-weight-700); }
+    .cr-modal-body { padding: var(--ica-spacing-20) var(--ica-spacing-24); display: flex; flex-direction: column; gap: var(--ica-spacing-16); overflow-y: auto; }
+    .cr-modal-foot { padding: var(--ica-spacing-16) var(--ica-spacing-24); border-top: 1px solid var(--ica-color-border); display: flex; justify-content: flex-end; gap: var(--ica-spacing-12); }
+    .cr-field { display: flex; flex-direction: column; gap: var(--ica-spacing-8); }
+    .cr-field-label { font-size: var(--font-size-12); font-weight: var(--ica-font-weight-700); }
+    .cr-field-hint { font-size: var(--font-size-12); color: var(--ica-secondary-active); }
   </style>
 </head>
 <body>
@@ -4212,226 +4358,436 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   /* ============================================================
      Chart Scene (Demographics > Programs)
   ============================================================ */
-  function ChartScene() {
-    const [enrollments] = useState(ENROLLMENTS_DATA);
-    const [showEnrollDialog, setShowEnrollDialog] = useState(false);
-    const [programFilter, setProgramFilter] = useState('all');
-    const [activeTab, setActiveTab] = useState('notes'); // 'notes' or 'enrollments'
+  /* ============================================================
+     Chart Room — Data
+  ============================================================ */
+  const CR_DIAGNOSES = [
+    { code: 'F33.1', name: 'Major depressive disorder, recurrent, moderate' },
+    { code: 'F41.1', name: 'Generalized anxiety disorder' },
+  ];
+  const CR_PROBLEMS = ['Sleep disturbance', 'Social isolation', 'Employment difficulties'];
+  const CR_MEDICATIONS = [
+    { name: 'Sertraline 100mg', dosage: 'Daily' },
+    { name: 'Buspirone 10mg', dosage: 'BID' },
+  ];
+  const CR_ENROLLMENTS = [
+    { id: 'e1', program: 'Maryland PRP', status: 'Active', startDate: '09/15/2024', endDate: null, level: 'U2', variant: 'Blended', treatingProvider: 'James Morningstar', notesTotal: 24, notesInProgress: 2 },
+    { id: 'e2', program: 'OMHC', status: 'Active', startDate: '03/01/2024', endDate: null, level: null, variant: null, treatingProvider: 'Dr. Sarah Rogers', notesTotal: 18, notesInProgress: 1 },
+  ];
+  const CR_NOTES = [
+    { id: 'n1', date: '01/10/2025', type: 'PRP Encounter', preview: 'Discussed coping strategies...', clinician: 'James Morningstar', initials: 'JM', program: 'Maryland PRP', status: 'Signed' },
+    { id: 'n2', date: '01/08/2025', type: 'Progress Note', preview: 'Patient reports improved sleep...', clinician: 'Dr. Sarah Rogers', initials: 'SR', program: 'OMHC', status: 'Signed' },
+    { id: 'n3', date: '01/06/2025', type: 'PRP Encounter', preview: 'Worked on job interview prep...', clinician: 'James Morningstar', initials: 'JM', program: 'Maryland PRP', status: 'Signed' },
+    { id: 'n4', date: '01/03/2025', type: 'Monthly Summary', preview: 'December summary: Patient made...', clinician: 'James Morningstar', initials: 'JM', program: 'Maryland PRP', status: 'Signed' },
+    { id: 'n5', date: '12/28/2024', type: 'PRP Encounter', preview: 'Community integration activity...', clinician: 'James Morningstar', initials: 'JM', program: 'Maryland PRP', status: 'Signed' },
+    { id: 'n6', date: '12/20/2024', type: 'Progress Note', preview: 'Medication review completed...', clinician: 'Dr. Sarah Rogers', initials: 'SR', program: 'OMHC', status: 'Signed' },
+    { id: 'n7', date: '12/18/2024', type: 'PRP Encounter', preview: 'Role-played difficult conversations...', clinician: 'James Morningstar', initials: 'JM', program: 'Maryland PRP', status: 'Draft' },
+  ];
+  const CR_ASSESSMENTS = {
+    phq9: [
+      { date: '03/15', score: 18 }, { date: '05/10', score: 15 }, { date: '07/20', score: 12 },
+      { date: '09/25', score: 10 }, { date: '11/30', score: 8  }, { date: '01/10', score: 6  },
+    ],
+    gad7: [
+      { date: '03/15', score: 14 }, { date: '05/10', score: 12 }, { date: '07/20', score: 10 },
+      { date: '09/25', score: 9  }, { date: '11/30', score: 7  }, { date: '01/10', score: 5  },
+    ],
+  };
+  const CR_GOALS = [
+    { id: 'g1', text: 'Reduce PHQ-9 score to below 10 (mild depression)', status: 'achieved', progress: 100 },
+    { id: 'g2', text: 'Develop 3 effective coping strategies for anxiety', status: 'active', progress: 66 },
+    { id: 'g3', text: 'Secure part-time employment within 6 months', status: 'active', progress: 40 },
+  ];
+  const CR_TIMELINE = [
+    { date: '01/10/2025', title: 'PRP Encounter', desc: 'Coping strategies session' },
+    { date: '01/08/2025', title: 'Progress Note', desc: 'Dr. Rogers – OMHC follow-up' },
+    { date: '01/06/2025', title: 'PRP Encounter', desc: 'Job interview preparation' },
+    { date: '01/03/2025', title: 'Monthly Summary', desc: 'December progress review' },
+  ];
+  const CR_NOTE_TYPES = [
+    'Progress Note', 'PRP Encounter', 'Monthly Summary',
+    'Group Note', 'Phone Contact', 'Treatment Plan Review',
+  ];
+  const CR_PROGRAMS_LIST = [
+    { value: 'prp', label: 'Maryland PRP' },
+    { value: 'omhc', label: 'OMHC' },
+  ];
 
-    // Sample notes data for the chart
-    const [notes] = useState([
-      { id: 1, type: 'Progress Note', program: 'PRP', date: '2026-11-18', provider: 'James Morningstar', status: 'Complete' },
-      { id: 2, type: 'PRP Encounter', program: 'PRP', date: '2026-11-12', provider: 'James Morningstar', status: 'Complete' },
-      { id: 3, type: 'Treatment Plan', program: 'OMHC', date: '2026-11-08', provider: 'Dr. Sarah Rogers', status: 'Complete' },
-      { id: 4, type: 'Progress Note', program: 'OMHC', date: '2026-11-01', provider: 'Dr. Sarah Rogers', status: 'Complete' },
-      { id: 5, type: 'PRP Complete Evaluation', program: 'PRP', date: '2026-10-15', provider: 'James Morningstar', status: 'Complete' },
-      { id: 6, type: 'Initial Assessment', program: 'OMHC', date: '2026-10-01', provider: 'Dr. Sarah Rogers', status: 'Complete' },
-    ]);
+  /* ---- CollapseSection (chart sidebar) ---- */
+  function CollapseSection({ title, children, defaultOpen = true }) {
+    const [open, setOpen] = useState(defaultOpen);
+    return (
+      <div className="collapse-section">
+        <div className={`collapse-header${open ? '' : ' collapsed'}`} onClick={() => setOpen(o => !o)}>
+          <svg className="collapse-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+          {title}
+        </div>
+        <div className={`collapse-body${open ? '' : ' hidden'}`}>{children}</div>
+      </div>
+    );
+  }
 
-    const filteredNotes = programFilter === 'all' 
-      ? notes 
-      : notes.filter(n => n.program === programFilter);
+  /* ---- AccordionSection (demographics) ---- */
+  function AccordionSection({ title, children, defaultOpen = false }) {
+    const [open, setOpen] = useState(defaultOpen);
+    return (
+      <div className="accordion-section">
+        <div className={`accordion-header${open ? '' : ' collapsed'}`} onClick={() => setOpen(o => !o)}>
+          <svg className="accordion-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+          {title}
+        </div>
+        <div className={`accordion-body${open ? '' : ' hidden'}`}>{children}</div>
+      </div>
+    );
+  }
 
-    function daysEnrolled(startDate) {
-      const start = new Date(startDate);
-      const now = new Date('2026-11-10'); // Fixed demo date
-      return Math.floor((now - start) / (1000 * 60 * 60 * 24));
+  /* ---- ChartSidebar ---- */
+  function ChartSidebar() {
+    return (
+      <div className="chart-sidebar">
+        <CollapseSection title="Current Diagnosis">
+          {CR_DIAGNOSES.map((d, i) => (
+            <div key={i} className="collapse-item">
+              <span className="collapse-bullet" />
+              <span><strong>{d.code}</strong> {d.name}</span>
+            </div>
+          ))}
+        </CollapseSection>
+        <CollapseSection title="Active Problem/Need List">
+          {CR_PROBLEMS.map((p, i) => (
+            <div key={i} className="collapse-item">
+              <span className="collapse-bullet" />
+              <span>{p}</span>
+            </div>
+          ))}
+        </CollapseSection>
+        <CollapseSection title="Current Medications">
+          {CR_MEDICATIONS.map((m, i) => (
+            <div key={i} className="collapse-item">
+              <span className="collapse-bullet" />
+              <span>{m.name} – {m.dosage}</span>
+            </div>
+          ))}
+        </CollapseSection>
+        <CollapseSection title="Adverse Drug Reactions" defaultOpen={false}>
+          <div style={{ color: 'var(--ica-secondary-active)', fontStyle: 'italic', fontSize: 'var(--font-size-12)' }}>None documented</div>
+        </CollapseSection>
+        <CollapseSection title="Health Concerns" defaultOpen={false}>
+          <div className="collapse-item">
+            <span className="collapse-bullet" />
+            <span>Hypertension (controlled)</span>
+          </div>
+        </CollapseSection>
+        <CollapseSection title="Chart Reminders" defaultOpen={false}>
+          <div style={{ color: 'var(--ica-warning-on-surface)', fontSize: 'var(--font-size-12)' }}>Treatment Plan due in 14 days</div>
+        </CollapseSection>
+      </div>
+    );
+  }
+
+  /* ---- ChartFaceTab ---- */
+  function ChartFaceTab({ onNewNote }) {
+    const [filter, setFilter] = useState('all');
+    const filterOptions = [
+      { value: 'all', label: 'All Notes' },
+      { value: 'prp', label: 'Maryland PRP Only' },
+      { value: 'omhc', label: 'OMHC Only' },
+    ];
+    const filtered = filter === 'all' ? CR_NOTES : CR_NOTES.filter(n =>
+      n.program === (filter === 'prp' ? 'Maryland PRP' : 'OMHC')
+    );
+    return (
+      <div className="chart-face">
+        <ChartSidebar />
+        <div className="chart-main">
+          <div className="content-card">
+            <div className="section-heading" style={{ paddingBottom: 'var(--ica-spacing-12)', borderBottom: '1px solid var(--ica-color-border)', marginBottom: 0 }}>
+              <span style={{ fontSize: 'var(--font-size-16)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-primary)' }}>Clinical Notes</span>
+              <div onClick={onNewNote} style={{ cursor: 'pointer' }}>
+                <Button title="+ New Note" themeColor="primary" fillMode="solid" size="small" />
+              </div>
+            </div>
+            <div className="filter-row">
+              <span className="filter-label">Filter:</span>
+              <div style={{ width: 180 }}>
+                <SingleSelect value={filter} onChange={setFilter} options={filterOptions} />
+              </div>
+              <span className="filter-label" style={{ marginLeft: 'auto' }}>
+                Showing {filtered.length} of {CR_NOTES.length}
+              </span>
+            </div>
+            <div className="note-list">
+              {filtered.map(note => (
+                <div key={note.id} className="note-row">
+                  <span className="note-date">{note.date}</span>
+                  <span className="note-type">{note.type}</span>
+                  <span className="note-preview">{note.preview}</span>
+                  <span style={{ fontSize: 'var(--font-size-12)', fontWeight: 'var(--ica-font-weight-700)', background: 'var(--ica-primary-subtle)', color: 'var(--ica-primary-on-surface)', border: '1px solid var(--ica-primary)', borderRadius: '999px', padding: '1px 8px', textAlign: 'center' }}>{note.program}</span>
+                  <span className="note-clinician"><span className="clinician-initials">{note.initials}</span></span>
+                  <span className={`note-status ${note.status.toLowerCase()}`}>{note.status}</span>
+                </div>
+              ))}
+            </div>
+            <div className="note-type-buttons">
+              {CR_NOTE_TYPES.map(type => (
+                <div key={type} onClick={onNewNote} style={{ cursor: 'pointer' }}>
+                  <Button title={type} themeColor="base" fillMode="outline" size="small" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ---- DemographicsTab ---- */
+  function DemographicsTab() {
+    return (
+      <div style={{ flex: 1, overflowY: 'auto', padding: 'var(--ica-spacing-20)' }}>
+        <div className="demographics-two-col">
+          <div className="content-card">
+            <div style={{ fontSize: 'var(--font-size-16)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-primary)', paddingBottom: 'var(--ica-spacing-12)', borderBottom: '1px solid var(--ica-color-border)' }}>Patient Information</div>
+            <AccordionSection title="General" defaultOpen>
+              <div className="demo-row"><span className="demo-label">Full Name</span><span className="demo-value">David Hernandez</span></div>
+              <div className="demo-row"><span className="demo-label">Date of Birth</span><span className="demo-value">03/15/1985</span></div>
+              <div className="demo-row"><span className="demo-label">Age</span><span className="demo-value">41</span></div>
+              <div className="demo-row"><span className="demo-label">MRN</span><span className="demo-value">MRN-2024-0847</span></div>
+              <div className="demo-row"><span className="demo-label">Chart ID</span><span className="demo-value">CHT-4521</span></div>
+            </AccordionSection>
+            <AccordionSection title="Demographics">
+              <div className="demo-row"><span className="demo-label">Gender</span><span className="demo-value">Male</span></div>
+              <div className="demo-row"><span className="demo-label">Race</span><span className="demo-value">Hispanic/Latino</span></div>
+              <div className="demo-row"><span className="demo-label">Language</span><span className="demo-value">English, Spanish</span></div>
+            </AccordionSection>
+            <AccordionSection title="Contact">
+              <div className="demo-row"><span className="demo-label">Phone</span><span className="demo-value">(410) 555-0123</span></div>
+              <div className="demo-row"><span className="demo-label">Email</span><span className="demo-value">david.hernandez@email.com</span></div>
+              <div className="demo-row"><span className="demo-label">Address</span><span className="demo-value">1234 Oak Street, Baltimore, MD 21201</span></div>
+              <div className="demo-row"><span className="demo-label">Emergency</span><span className="demo-value">Maria Hernandez (Wife) – (410) 555-0456</span></div>
+            </AccordionSection>
+            <AccordionSection title="Custom Fields">
+              <div className="demo-row"><span className="demo-label">Preferred Name</span><span className="demo-value">David</span></div>
+              <div className="demo-row"><span className="demo-label">Pronouns</span><span className="demo-value">He/Him</span></div>
+            </AccordionSection>
+          </div>
+          <div className="content-card">
+            <div style={{ fontSize: 'var(--font-size-16)', fontWeight: 'var(--ica-font-weight-700)', color: 'var(--ica-primary)', paddingBottom: 'var(--ica-spacing-12)', borderBottom: '1px solid var(--ica-color-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>Programs</span>
+              <div style={{ cursor: 'pointer' }}><Button title="+ Enroll" themeColor="primary" fillMode="outline" size="small" /></div>
+            </div>
+            {CR_ENROLLMENTS.map(e => (
+              <div key={e.id} className="enrollment-card">
+                <div className="enrollment-header-row">
+                  <span className="enrollment-name">{e.program}</span>
+                  <span className="enrollment-status-badge">{e.status}</span>
+                </div>
+                <div className="enrollment-grid">
+                  <span className="enrollment-grid-label">Start Date</span><span>{e.startDate}</span>
+                  <span className="enrollment-grid-label">End Date</span><span>{e.endDate || '—'}</span>
+                  {e.level && <><span className="enrollment-grid-label">Level</span><span>{e.level}</span></>}
+                  {e.variant && <><span className="enrollment-grid-label">Variant</span><span>{e.variant}</span></>}
+                  <span className="enrollment-grid-label">Treating Provider</span><span>{e.treatingProvider}</span>
+                  <span className="enrollment-grid-label">Notes</span><span>{e.notesTotal} total, {e.notesInProgress} in progress</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ---- ProgressTab ---- */
+  function ProgressTab() {
+    const chartW = 300, chartH = 100, padL = 30, padR = 10, padT = 10, padB = 20;
+    const plotW = chartW - padL - padR, plotH = chartH - padT - padB;
+    function pointsToPath(data, maxY) {
+      const stepX = plotW / (data.length - 1);
+      return data.map((d, i) => {
+        const x = padL + i * stepX;
+        const y = padT + plotH - (d.score / maxY) * plotH;
+        return `${i === 0 ? 'M' : 'L'}${x},${y}`;
+      }).join(' ');
     }
+    function getPoints(data, maxY) {
+      const stepX = plotW / (data.length - 1);
+      return data.map((d, i) => ({ x: padL + i * stepX, y: padT + plotH - (d.score / maxY) * plotH }));
+    }
+    const phq9Path = pointsToPath(CR_ASSESSMENTS.phq9, 27);
+    const gad7Path = pointsToPath(CR_ASSESSMENTS.gad7, 21);
+    const phq9Points = getPoints(CR_ASSESSMENTS.phq9, 27);
+    const gad7Points = getPoints(CR_ASSESSMENTS.gad7, 21);
+    return (
+      <div style={{ flex: 1, overflowY: 'auto', padding: 'var(--ica-spacing-20)' }}>
+        <div className="deadline-banner">
+          <span>⚠</span>
+          <div><strong>Upcoming Deadlines:</strong> Treatment Plan due in 14 days (01/24/2025) · Monthly Summary due in 5 days (01/15/2025)</div>
+        </div>
+        <div className="widget-grid">
+          {/* Assessment Trends */}
+          <div className="cr-widget">
+            <div className="cr-widget-header">
+              <span className="cr-widget-title">Assessment Trends</span>
+              <span className="cr-widget-action">Configure</span>
+            </div>
+            <div className="chart-container">
+              <svg className="chart-svg" viewBox={`0 0 ${chartW} ${chartH}`} preserveAspectRatio="xMidYMid meet">
+                <rect className="severity-band severe"   x={padL} y={padT}                      width={plotW} height={plotH * (7/27)} />
+                <rect className="severity-band moderate" x={padL} y={padT + plotH * (7/27)}    width={plotW} height={plotH * (5/27)} />
+                <rect className="severity-band mild"     x={padL} y={padT + plotH * (12/27)}   width={plotW} height={plotH * (5/27)} />
+                <rect className="severity-band minimal"  x={padL} y={padT + plotH * (17/27)}   width={plotW} height={plotH * (10/27)} />
+                <path className="chart-line" d={phq9Path} style={{ stroke: 'var(--ica-primary)' }} />
+                <path className="chart-line" d={gad7Path} style={{ stroke: 'var(--ica-tertiary)' }} />
+                {phq9Points.map((p, i) => <circle key={i} className="chart-point" cx={p.x} cy={p.y} r="4" style={{ fill: 'var(--ica-primary)' }} />)}
+                {gad7Points.map((p, i) => <circle key={i} className="chart-point" cx={p.x} cy={p.y} r="4" style={{ fill: 'var(--ica-tertiary)' }} />)}
+              </svg>
+            </div>
+            <div className="chart-legend">
+              <div className="legend-item"><span className="legend-dot" style={{ background: 'var(--ica-primary)' }} />PHQ-9</div>
+              <div className="legend-item"><span className="legend-dot" style={{ background: 'var(--ica-tertiary)' }} />GAD-7</div>
+            </div>
+          </div>
+          {/* Treatment Goals */}
+          <div className="cr-widget">
+            <div className="cr-widget-header">
+              <span className="cr-widget-title">Treatment Goals</span>
+              <span className="cr-widget-action">View All</span>
+            </div>
+            <div className="goal-list">
+              {CR_GOALS.map(g => (
+                <div key={g.id} className="goal-item">
+                  <div className="goal-header-row">
+                    <span className="goal-text">{g.text}</span>
+                    <span className={`goal-status-badge ${g.status}`}>{g.status === 'achieved' ? 'Achieved' : 'Active'}</span>
+                  </div>
+                  <div className="goal-progress-bar">
+                    <div className="goal-progress-fill" style={{ width: `${g.progress}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          {/* Program Progress */}
+          <div className="cr-widget">
+            <div className="cr-widget-header">
+              <span className="cr-widget-title">Program Progress</span>
+              <span className="cr-widget-action">Details</span>
+            </div>
+            {CR_ENROLLMENTS.map(e => (
+              <div key={e.id} className="prog-item">
+                <div className="prog-item-header">
+                  <span className="prog-item-name">{e.program}</span>
+                  <span className="prog-item-dates">{e.startDate} – {e.endDate || 'Ongoing'}</span>
+                </div>
+                <div className="prog-stats">
+                  <div className="prog-stat"><span className="prog-stat-value">{e.notesTotal}</span><span className="prog-stat-label">Total Notes</span></div>
+                  <div className="prog-stat"><span className="prog-stat-value">{e.notesInProgress}</span><span className="prog-stat-label">In Progress</span></div>
+                  <div className="prog-stat"><span className="prog-stat-value">{e.notesTotal - e.notesInProgress}</span><span className="prog-stat-label">Completed</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+          {/* Recent Encounters */}
+          <div className="cr-widget">
+            <div className="cr-widget-header">
+              <span className="cr-widget-title">Recent Encounters</span>
+              <span className="cr-widget-action">View All</span>
+            </div>
+            <div className="cr-timeline">
+              {CR_TIMELINE.map((t, i) => (
+                <div key={i} className="cr-timeline-item">
+                  <div className="cr-timeline-marker">
+                    <span className="cr-timeline-dot" />
+                    <span className="cr-timeline-line" />
+                  </div>
+                  <div className="cr-timeline-content">
+                    <span className="cr-timeline-date">{t.date}</span>
+                    <span className="cr-timeline-title">{t.title}</span>
+                    <span className="cr-timeline-desc">{t.desc}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-    const programBadgeStyle = (program) => ({
-      padding: '2px 8px',
-      borderRadius: '999px',
-      fontSize: 'var(--font-size-12)',
-      fontWeight: 'var(--ica-font-weight-700)',
-      background: program === 'PRP' ? 'var(--ica-info-subtle)' : 'var(--ica-primary-subtle)',
-      color: program === 'PRP' ? 'var(--ica-info-on-surface)' : 'var(--ica-primary-on-surface)',
-      border: program === 'PRP' ? '1px solid var(--ica-info)' : '1px solid var(--ica-primary)',
-    });
+  /* ---- NewNoteModal ---- */
+  function NewNoteModal({ onClose }) {
+    const [noteType, setNoteType] = useState('');
+    const [program, setProgram] = useState('');
+    const noteTypeOptions = CR_NOTE_TYPES.map(t => ({ value: t.toLowerCase().replace(/\s+/g, '-'), label: t }));
+    const selectedEnrollment = program ? CR_ENROLLMENTS.find(e => e.program.toLowerCase().includes(program)) : null;
+    return (
+      <div className="cr-modal-backdrop" onClick={onClose}>
+        <div className="cr-modal" onClick={e => e.stopPropagation()}>
+          <div className="cr-modal-head">New Note</div>
+          <div className="cr-modal-body">
+            <div className="cr-field">
+              <label className="cr-field-label">Note Type <span style={{ color: 'var(--ica-error)' }}>*</span></label>
+              <SingleSelect value={noteType} onChange={setNoteType} options={noteTypeOptions} placeholder="Select note type…" />
+            </div>
+            <div className="cr-field">
+              <label className="cr-field-label">Program <span style={{ color: 'var(--ica-error)' }}>*</span></label>
+              <SingleSelect value={program} onChange={setProgram} options={CR_PROGRAMS_LIST} placeholder="Select program…" />
+              <span className="cr-field-hint">This note will be associated with the selected program.</span>
+            </div>
+            {selectedEnrollment && (
+              <div style={{ background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-8)', padding: 'var(--ica-spacing-12)', fontSize: 'var(--font-size-12)' }}>
+                <div style={{ fontWeight: 700, marginBottom: 'var(--ica-spacing-6)' }}>Enrollment Details</div>
+                <div style={{ display: 'grid', gridTemplateColumns: '100px 1fr', gap: 'var(--ica-spacing-4)' }}>
+                  <span style={{ color: 'var(--ica-secondary-active)' }}>Start Date</span><span>{selectedEnrollment.startDate}</span>
+                  <span style={{ color: 'var(--ica-secondary-active)' }}>Provider</span><span>{selectedEnrollment.treatingProvider}</span>
+                  {selectedEnrollment.level && <><span style={{ color: 'var(--ica-secondary-active)' }}>Level</span><span>{selectedEnrollment.level}</span></>}
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="cr-modal-foot">
+            <div onClick={onClose} style={{ cursor: 'pointer' }}><Button title="Cancel" themeColor="secondary" fillMode="outline" size="medium" /></div>
+            <div style={{ cursor: 'pointer' }}><Button title="Create Note" themeColor="primary" fillMode="solid" size="medium" /></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ============================================================
+     Chart Room Scene
+  ============================================================ */
+  function ChartScene() {
+    const [activeTab, setActiveTab] = useState('Chart Face');
+    const [showNewNote, setShowNewNote] = useState(false);
 
     return (
-      <div style={{ display:'flex', flexDirection:'column', height:'100%' }}>
+      <div className="chart-room">
         <div className="chart-header">
           <div className="chart-avatar">DH</div>
           <div className="chart-info">
             <div className="chart-name">David Hernandez</div>
-            <div className="chart-meta">DOB: 04/15/1985 · MRN: 10042857 · Primary: Dr. Sarah Rogers</div>
+            <div className="chart-meta">DOB: 03/15/1985 · MRN: MRN-2024-0847 · Primary: Dr. Sarah Rogers</div>
           </div>
         </div>
-
-        <div style={{ flex:1, overflow:'auto', background:'#b4c3d2', padding:'var(--ica-spacing-24)' }}>
-          {/* Tabs for Notes vs Enrollments */}
-          <div style={{ display: 'flex', gap: 'var(--ica-spacing-4)', marginBottom: 'var(--ica-spacing-16)' }}>
-            <button
-              onClick={() => setActiveTab('notes')}
-              style={{
-                padding: 'var(--ica-spacing-10) var(--ica-spacing-20)',
-                borderRadius: 'var(--ica-border-radius-8) var(--ica-border-radius-8) 0 0',
-                border: 'none',
-                background: activeTab === 'notes' ? 'var(--ica-color-app-surface)' : 'transparent',
-                color: activeTab === 'notes' ? 'var(--ica-primary)' : 'var(--ica-secondary-active)',
-                fontWeight: activeTab === 'notes' ? 'var(--ica-font-weight-700)' : 'var(--ica-font-weight-400)',
-                fontSize: 'var(--font-size-14)',
-                cursor: 'pointer',
-                borderBottom: activeTab === 'notes' ? 'none' : '2px solid transparent',
-              }}
-            >
-              Notes
-            </button>
-            <button
-              onClick={() => setActiveTab('enrollments')}
-              style={{
-                padding: 'var(--ica-spacing-10) var(--ica-spacing-20)',
-                borderRadius: 'var(--ica-border-radius-8) var(--ica-border-radius-8) 0 0',
-                border: 'none',
-                background: activeTab === 'enrollments' ? 'var(--ica-color-app-surface)' : 'transparent',
-                color: activeTab === 'enrollments' ? 'var(--ica-primary)' : 'var(--ica-secondary-active)',
-                fontWeight: activeTab === 'enrollments' ? 'var(--ica-font-weight-700)' : 'var(--ica-font-weight-400)',
-                fontSize: 'var(--font-size-14)',
-                cursor: 'pointer',
-              }}
-            >
-              Program Enrollments
-            </button>
-          </div>
-
-          {/* Notes Tab */}
-          {activeTab === 'notes' && (
-            <div className="content-card">
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', paddingBottom:'var(--ica-spacing-12)', borderBottom:'1px solid var(--ica-color-border)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-16)' }}>
-                  <div style={{ fontSize:'var(--font-size-16)', fontWeight:'var(--ica-font-weight-700)', color:'var(--ica-primary)' }}>
-                    Chart Notes
-                  </div>
-                  {/* Program Filter */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)' }}>
-                    <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>Filter:</span>
-                    <select
-                      className="f-input"
-                      value={programFilter}
-                      onChange={e => setProgramFilter(e.target.value)}
-                      style={{ width: 'auto', fontSize: 'var(--font-size-12)', padding: '4px 24px 4px 8px', height: 28 }}
-                    >
-                      <option value="all">All Programs</option>
-                      <option value="PRP">Maryland PRP</option>
-                      <option value="OMHC">OMHC</option>
-                    </select>
-                  </div>
-                </div>
-                <div style={{ cursor:'pointer' }}>
-                  <Button title="Start Note" themeColor="primary" fillMode="solid" size="medium" svgIcon="ica-plus" />
-                </div>
-              </div>
-
-              <div className="grid-wrap">
-                <table className="kgrid">
-                  <colgroup>
-                    <col style={{ width:'200px' }} />
-                    <col style={{ width:'100px' }} />
-                    <col style={{ width:'100px' }} />
-                    <col style={{ width:'160px' }} />
-                    <col style={{ width:'80px' }} />
-                  </colgroup>
-                  <thead>
-                    <tr>
-                      <th>Note Type</th>
-                      <th>Program</th>
-                      <th>Date</th>
-                      <th>Provider</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredNotes.map(n => (
-                      <tr key={n.id} style={{ cursor: 'pointer' }}>
-                        <td style={{ fontWeight:'var(--ica-font-weight-700)' }}>{n.type}</td>
-                        <td><span style={programBadgeStyle(n.program)}>{n.program}</span></td>
-                        <td>{new Date(n.date).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}</td>
-                        <td>{n.provider}</td>
-                        <td><span className="status-active">{n.status}</span></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {programFilter !== 'all' && (
-                <div style={{ marginTop: 'var(--ica-spacing-12)', fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>
-                  Showing {filteredNotes.length} of {notes.length} notes · <span style={{ color: 'var(--ica-primary)', cursor: 'pointer' }} onClick={() => setProgramFilter('all')}>Clear filter</span>
-                </div>
-              )}
+        <div className="chart-tabs-bar">
+          {['Chart Face', 'Demographics', 'Progress'].map(tab => (
+            <div key={tab} className={`chart-tab${activeTab === tab ? ' active' : ''}`} onClick={() => setActiveTab(tab)}>
+              {tab}
             </div>
-          )}
-
-          {/* Enrollments Tab */}
-          {activeTab === 'enrollments' && (
-            <div className="content-card">
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', paddingBottom:'var(--ica-spacing-12)', borderBottom:'1px solid var(--ica-color-border)' }}>
-                <div style={{ fontSize:'var(--font-size-16)', fontWeight:'var(--ica-font-weight-700)', color:'var(--ica-primary)' }}>
-                  Program Enrollments
-                </div>
-                <div onClick={() => setShowEnrollDialog(true)} style={{ cursor:'pointer' }}>
-                  <Button title="Enroll in Program" themeColor="primary" fillMode="solid" size="medium" svgIcon="ica-plus" />
-                </div>
-              </div>
-
-              <p style={{ fontSize:'var(--font-size-14)', color:'var(--ica-secondary-active)' }}>
-                Active and historical program enrollments for this patient.
-              </p>
-
-              <div className="grid-wrap">
-                <table className="kgrid">
-                  <colgroup>
-                    <col style={{ width:'140px' }} />
-                    <col style={{ width:'80px' }} />
-                    <col style={{ width:'100px' }} />
-                    <col style={{ width:'120px' }} />
-                    <col style={{ width:'100px' }} />
-                    <col style={{ width:'160px' }} />
-                    <col style={{ width:'80px' }} />
-                  </colgroup>
-                  <thead>
-                    <tr>
-                      <th>Program</th>
-                      <th>Status</th>
-                      <th>Start Date</th>
-                      <th>Level / Variant</th>
-                      <th>Days Enrolled</th>
-                      <th>Treating Provider</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {enrollments.map(e => (
-                      <tr key={e.id}>
-                        <td style={{ fontWeight:'var(--ica-font-weight-700)' }}>{e.programName}</td>
-                        <td><span className={e.status === 'Active' ? 'status-active' : 'status-inactive'}>{e.status}</span></td>
-                        <td>{new Date(e.startDate).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })}</td>
-                        <td>
-                          {e.level}
-                          {e.variant && <span style={{ color:'var(--ica-secondary-active)', marginLeft:'var(--ica-spacing-4)' }}>({e.variant})</span>}
-                        </td>
-                        <td>{daysEnrolled(e.startDate)}</td>
-                        <td>{e.treatingProvider}</td>
-                        <td>
-                          <div className="row-actions">
-                            <div className="icon-btn" title="Edit">
-                              <SvgIcon svgIcon="ica-pencil" width={14} height={14} />
-                            </div>
-                            <div className="icon-btn" title="Discharge">
-                              <SvgIcon svgIcon="ica-logout" width={14} height={14} />
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+          ))}
         </div>
-
-        {showEnrollDialog && <EnrollmentDialog onClose={() => setShowEnrollDialog(false)} />}
+        <div className="chart-content">
+          {activeTab === 'Chart Face'   && <ChartFaceTab onNewNote={() => setShowNewNote(true)} />}
+          {activeTab === 'Demographics' && <DemographicsTab />}
+          {activeTab === 'Progress'     && <ProgressTab />}
+        </div>
+        {showNewNote && <NewNoteModal onClose={() => setShowNewNote(false)} />}
       </div>
     );
   }
@@ -8471,7 +8827,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           <button className={`demo-btn${scene === 'note-settings' ? ' active' : ''}`} onClick={() => { setScene('settings'); setShowDrawer(false); }}>Note Settings</button>
           <div style={{ padding: 'var(--ica-spacing-10) var(--ica-spacing-20) var(--ica-spacing-4)', fontSize: 'var(--font-size-10)', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '1px' }}>Workflows</div>
           <button className={`demo-btn${scene === 'staff' ? ' active' : ''}`} onClick={() => { setScene('staff'); setShowDrawer(false); }}>Staff Assignment</button>
-          <button className={`demo-btn${scene === 'chart' ? ' active' : ''}`} onClick={() => { setScene('chart'); setShowDrawer(false); }}>Chart: Enrollments</button>
+          <button className={`demo-btn${scene === 'chart' ? ' active' : ''}`} onClick={() => { setScene('chart'); setShowDrawer(false); }}>Chart Room</button>
           <button className={`demo-btn${scene === 'start-note' ? ' active' : ''}`} onClick={() => { setScene('start-note'); setShowDrawer(false); }}>Start Note</button>
           <button className={`demo-btn${scene === 'prp-note' ? ' active' : ''}`} onClick={() => { setScene('prp-note'); setShowDrawer(false); }}>PRP Worker Note</button>
           <button className={`demo-btn${scene === 'coordinator' ? ' active' : ''}`} onClick={() => { setScene('coordinator'); setShowDrawer(false); }}>Coordinator Dashboard</button>

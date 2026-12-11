@@ -2355,9 +2355,10 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     'ica-chip':       Chip,
     'ica-text-input': TextInput,
     'kendo-svgicon':  SvgIcon,
+    'ica-confirmation-dialog': ConfirmationDialog,
   } = window.ICANotes;
 
-  const { useState, useRef, useCallback } = React;
+  const { useState, useRef, useCallback, useEffect } = React;
 
   /* ============================================================
      Static data
@@ -2417,9 +2418,11 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     return (
       <span
         className="disclaimer-badge"
-        data-tooltip="Client disclaimer: Office staff will read this message. Please don't include symptoms or clinical details."
+        data-tooltip="Non-clinical staff may receive messages containing clinical information from patients."
       >
-        <SvgIcon svgIcon="ica-warning-triangle" width={13} height={13} />
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="#ffc000">
+          <path d="M15.0166 11.8902L9.55096 2.3983C9.39265 2.12756 9.16621 1.90298 8.89417 1.74692C8.62213 1.59085 8.31396 1.50874 8.00033 1.50874C7.6867 1.50874 7.37854 1.59085 7.1065 1.74692C6.83446 1.90298 6.60802 2.12756 6.44971 2.3983L0.984083 11.8902C0.83047 12.1529 0.749512 12.4518 0.749512 12.7561C0.749512 13.0605 0.83047 13.3593 0.984083 13.6221C1.14064 13.8941 1.36676 14.1197 1.63926 14.2755C1.91175 14.4314 2.22081 14.5119 2.53471 14.5089H13.466C13.7799 14.5119 14.089 14.4314 14.3614 14.2755C14.6339 14.1197 14.86 13.8941 15.0166 13.6221C15.1702 13.3593 15.2512 13.0605 15.2512 12.7561C15.2512 12.4518 15.1702 12.1529 15.0166 11.8902ZM13.8835 12.9696C13.8352 13.0526 13.7652 13.1212 13.6812 13.1679C13.5971 13.2145 13.5021 13.2376 13.406 13.2346H2.59471C2.49855 13.2376 2.40355 13.2145 2.31952 13.1679C2.2355 13.1212 2.16544 13.0526 2.11721 12.9696C2.07333 12.8949 2.05029 12.8094 2.05029 12.7224C2.05029 12.6353 2.07333 12.5498 2.11721 12.4752L7.58283 2.98331C7.63237 2.90278 7.70249 2.83649 7.78584 2.79149C7.86919 2.7465 7.96295 2.72437 8.05783 2.72728C8.1527 2.72437 8.24647 2.7465 8.32982 2.79149C8.41317 2.83649 8.48329 2.90278 8.53283 2.98331L13.9985 12.4752C14.0423 12.5498 14.0654 12.6353 14.0654 12.7224C14.0654 12.8094 14.0423 12.8949 13.9985 12.9696H13.8835ZM7.37533 7.00874V9.00874C7.37533 9.17451 7.44118 9.33348 7.55839 9.45069C7.6756 9.5679 7.83457 9.63374 8.00033 9.63374C8.1661 9.63374 8.32507 9.5679 8.44228 9.45069C8.55949 9.33348 8.62533 9.17451 8.62533 9.00874V7.00874C8.62533 6.84298 8.55949 6.68401 8.44228 6.5668C8.32507 6.44959 8.1661 6.38374 8.00033 6.38374C7.83457 6.38374 7.6756 6.44959 7.55839 6.5668C7.44118 6.68401 7.37533 6.84298 7.37533 7.00874ZM8.75033 11.1337C8.75033 10.9854 8.70634 10.8404 8.62393 10.7171C8.54153 10.5937 8.42434 10.4974 8.28732 10.4406C8.1503 10.3838 7.99949 10.369 7.85401 10.3981C7.70852 10.4271 7.57503 10.4987 7.47033 10.6034C7.36563 10.7081 7.29405 10.8416 7.26499 10.9871C7.23592 11.1326 7.25075 11.2834 7.30754 11.4204C7.36432 11.5575 7.46061 11.6746 7.58397 11.757C7.70733 11.8395 7.85228 11.8834 8.00033 11.8834C8.19925 11.8834 8.39001 11.8044 8.53066 11.6638C8.67131 11.5231 8.75033 11.3324 8.75033 11.1337Z" />
+        </svg>
       </span>
     );
   }
@@ -2501,11 +2504,21 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
      MultiSelect — searchable multi-select, fully React-controlled.
      Replicates ica-dropdown-multiple with filterable prop.
   ============================================================ */
-  function MultiSelect({ value = [], onChange, options, placeholder, invalid = false }) {
+  function MultiSelect({ value = [], onChange, options, placeholder, invalid = false, autoOpen = false, onOpened }) {
     const [open,   setOpen]   = useState(false);
     const [search, setSearch] = useState('');
     const [pos,    setPos]    = useState({});
     const wrapRef = useRef(null);
+
+    // Auto-open on mount if requested
+    useEffect(() => {
+      if (autoOpen && wrapRef.current) {
+        const rect = wrapRef.current.getBoundingClientRect();
+        setPos({ top: rect.bottom + 2, left: rect.left, width: Math.min(Math.max(rect.width, 220), 320) });
+        setOpen(true);
+        if (onOpened) onOpened();
+      }
+    }, [autoOpen]);
 
     const filtered = options.filter(o =>
       o.label.toLowerCase().includes(search.toLowerCase())
@@ -2919,7 +2932,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     { topicKey:'billing',     enabled:true, recipients:['martinez'],            displayName:'',              description:'' },
     { topicKey:'medical',     enabled:true, recipients:['clinical-team'],           displayName:'Clinical Team', description:'' },
     { topicKey:'medication',  enabled:true, recipients:['principal','clinical-team'], displayName:'Pharmacy',      description:'' },
-    { topicKey:'other',       enabled:true, recipients:['front-desk'],          displayName:'Front Office',  description:'' },
+    { topicKey:'other',       enabled:false, recipients:[],          displayName:'',  description:'' },
   ];
 
   /* Recipient options per topic — Medical/Medication only use group options */
@@ -2934,23 +2947,55 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   /* ============================================================
      TopicRow — inline editing per row
   ============================================================ */
-  function TopicRow({ topic, row, onToggle, onSave }) {
+  function TopicRow({ topic, row, onToggle, onSave, onValidationError, onSaveSuccess, onEditingChange }) {
     const [editing,  setEditing]  = useState(false);
     const [editForm, setEditForm] = useState({
       recipients:  row.recipients,
       displayName: row.displayName,
       description: row.description,
     });
+    const [triedSave, setTriedSave] = useState(false);
+    const [autoOpenRecipients, setAutoOpenRecipients] = useState(false);
 
     const names   = row.recipients.map(r => staffLabel(r)).filter(Boolean).join(', ');
     const desc    = row.description || topic.defaultDesc;
 
-    function startEdit() {
+    function startEdit(autoOpen = false) {
       setEditForm({ recipients: row.recipients, displayName: row.displayName, description: row.description || topic.defaultDesc });
+      setTriedSave(false);
+      setAutoOpenRecipients(autoOpen);
       setEditing(true);
+      if (onEditingChange) onEditingChange(true);
     }
-    function cancelEdit() { setEditing(false); }
-    function saveEdit()   { onSave(editForm); setEditing(false); }
+    function cancelEdit() {
+      setEditing(false);
+      setTriedSave(false);
+      if (onEditingChange) onEditingChange(false);
+    }
+    function saveEdit() {
+      if (editForm.recipients.length === 0) {
+        setTriedSave(true);
+        if (onValidationError) onValidationError();
+        return;
+      }
+      onSave(editForm);
+      setEditing(false);
+      setTriedSave(false);
+      if (onEditingChange) onEditingChange(false);
+      if (onSaveSuccess) onSaveSuccess();
+    }
+
+    // Handle toggle — if turning on with no recipients, auto-open edit mode
+    function handleToggle() {
+      const willBeEnabled = !row.enabled;
+      onToggle();
+      if (willBeEnabled && row.recipients.length === 0) {
+        // Small delay to let the toggle state update first
+        setTimeout(() => startEdit(true), 50);
+      }
+    }
+
+    const recipientsInvalid = triedSave && editForm.recipients.length === 0;
 
     if (editing) {
       return (
@@ -2962,7 +3007,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 {topic.name}
                 {topic.hasDisclaimer && <DisclaimerBadge />}
               </span>
-              <div style={{ cursor:'pointer', flexShrink:0 }} onClick={onToggle}>
+              <div style={{ cursor:'pointer', flexShrink:0 }} onClick={handleToggle}>
                 <Toggle controlValue={row.enabled} size="medium" />
               </div>
             </div>
@@ -2971,10 +3016,12 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           <td style={{ minWidth:200 }}>
             <MultiSelect
               value={editForm.recipients}
-              onChange={v => setEditForm(p => ({ ...p, recipients: v }))}
+              onChange={v => { setEditForm(p => ({ ...p, recipients: v })); setTriedSave(false); }}
               options={recipientOptions(topic.key)}
               placeholder="Choose recipient…"
-              invalid={false}
+              invalid={recipientsInvalid}
+              autoOpen={autoOpenRecipients}
+              onOpened={() => setAutoOpenRecipients(false)}
             />
           </td>
           {/* To: name */}
@@ -3019,7 +3066,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
               {topic.name}
               {topic.hasDisclaimer && <DisclaimerBadge />}
             </span>
-            <div style={{ cursor:'pointer', flexShrink:0 }} onClick={onToggle}>
+            <div style={{ cursor:'pointer', flexShrink:0 }} onClick={handleToggle}>
               <Toggle controlValue={row.enabled} size="medium" />
             </div>
           </div>
@@ -3036,7 +3083,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
               <span>{desc || '—'}</span>
               <div
                 className={!row.enabled ? 'edit-btn-wrap' : ''}
-                onClick={row.enabled ? startEdit : undefined}
+                onClick={row.enabled ? () => startEdit(false) : undefined}
                 style={{ cursor: row.enabled ? 'pointer' : 'not-allowed', flexShrink:0, opacity: row.enabled ? 0.5 : 0.35 }}
                 onMouseEnter={e => { if (row.enabled) e.currentTarget.style.opacity = 1; }}
                 onMouseLeave={e => { if (row.enabled) e.currentTarget.style.opacity = 0.5; }}
@@ -3159,9 +3206,16 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   /* ============================================================
      MessageTopicsPanel — inline editing, all 5 topics always present
   ============================================================ */
-  function MessageTopicsPanel() {
+  function MessageTopicsPanel({ onEditingChange }) {
     const [rows,        setRows]        = useState(INITIAL_ROWS);
     const [showPreview, setShowPreview] = useState(false);
+    const [toast,       setToast]       = useState(null);
+    const [editingKey,  setEditingKey]  = useState(null);
+
+    // Report editing state to parent
+    useEffect(() => {
+      if (onEditingChange) onEditingChange(editingKey !== null);
+    }, [editingKey, onEditingChange]);
 
     function toggleRow(key) {
       setRows(prev => prev.map(r => r.topicKey === key ? { ...r, enabled: !r.enabled } : r));
@@ -3169,6 +3223,11 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
     function saveRow(key, updated) {
       setRows(prev => prev.map(r => r.topicKey === key ? { ...r, ...updated } : r));
+    }
+
+    function showToastMessage(message, kind = 'error') {
+      setToast({ message, kind });
+      setTimeout(() => setToast(null), 4000);
     }
 
     // Build the topic list the patient would see
@@ -3233,6 +3292,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                       row={row}
                       onToggle={() => toggleRow(topic.key)}
                       onSave={updated => saveRow(topic.key, updated)}
+                      onValidationError={() => showToastMessage('Please select at least one recipient.', 'error')}
+                      onSaveSuccess={() => showToastMessage('Topic saved.', 'success')}
+                      onEditingChange={(isEditing) => setEditingKey(isEditing ? topic.key : null)}
                     />
                   );
                 })}
@@ -3262,6 +3324,38 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             onClose={() => setShowPreview(false)}
             configTopics={previewTopics}
           />
+        )}
+
+        {/* Toast for validation errors and success */}
+        {toast && (
+          <div style={{
+            position: 'fixed',
+            top: '20px',
+            right: '20px',
+            zIndex: 10001,
+            background: 'var(--ica-color-app-surface)',
+            border: toast.kind === 'success' ? '1px solid var(--ica-tertiary)' : '1px solid var(--ica-error)',
+            borderLeft: toast.kind === 'success' ? '4px solid var(--ica-tertiary)' : '4px solid var(--ica-error)',
+            borderRadius: 'var(--ica-border-radius-8)',
+            padding: 'var(--ica-spacing-12) var(--ica-spacing-16)',
+            boxShadow: '0 4px 16px rgba(0,0,0,.12)',
+            fontSize: 'var(--font-size-14)',
+            color: 'var(--ica-color-on-app-surface)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--ica-spacing-8)'
+          }}>
+            {toast.kind === 'success' ? (
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="var(--ica-tertiary)">
+                <path d="M8 1C4.13 1 1 4.13 1 8s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm3.85 5.35l-4.5 4.5a.5.5 0 01-.7 0l-2.5-2.5a.5.5 0 01.7-.7l2.15 2.15 4.15-4.15a.5.5 0 01.7.7z"/>
+              </svg>
+            ) : (
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="var(--ica-error)">
+                <path d="M8 1C4.13 1 1 4.13 1 8s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm-.5 3h1v5h-1V4zm.5 8a.75.75 0 110-1.5.75.75 0 010 1.5z"/>
+              </svg>
+            )}
+            {toast.message}
+          </div>
         )}
       </>
     );
@@ -3320,6 +3414,26 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   ============================================================ */
   function App() {
     const [active, setActive] = useState('message-topics');
+    const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+    const [pendingNav, setPendingNav] = useState(null);
+
+    function handleNavigation(target) {
+      if (hasUnsavedChanges && active === 'message-topics') {
+        setPendingNav(target);
+      } else {
+        setActive(target);
+      }
+    }
+
+    function confirmNavigation() {
+      setActive(pendingNav);
+      setPendingNav(null);
+      setHasUnsavedChanges(false);
+    }
+
+    function cancelNavigation() {
+      setPendingNav(null);
+    }
 
     return (
       <div className="app-shell">
@@ -3408,7 +3522,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                           <div
                             key={link.key}
                             className={`s-sidebar-item${active === link.key ? ' active' : ''}`}
-                            onClick={() => setActive(link.key)}
+                            onClick={() => handleNavigation(link.key)}
                           >
                             {link.label}
                             {link.isNew && <Chip label="NEW" themeColor="info" size="small" fillMode="solid" />}
@@ -3419,7 +3533,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
                   {/* Content */}
                   <div className="s-content">
-                    {active === 'message-topics' ? <MessageTopicsPanel /> : <FeaturesPanel />}
+                    {active === 'message-topics' ? <MessageTopicsPanel onEditingChange={setHasUnsavedChanges} /> : <FeaturesPanel />}
                   </div>
 
                 </div>
@@ -3428,6 +3542,41 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           </div>
 
         </div>
+
+        {/* Unsaved changes confirmation modal */}
+        {pendingNav && (
+          <div>
+            <style>{`
+              .ica-dialog-host .confirm .k-dialog-title { color: var(--ica-error) !important; }
+              .ica-dialog-host .confirm .k-dialog-titlebar { justify-content: center; }
+              .ica-dialog-host .confirm .k-actions .dialog-button:last-child .k-button { 
+                background: var(--ica-error) !important; 
+                border-color: var(--ica-error) !important; 
+              }
+              .ica-dialog-host .confirm .k-actions .dialog-button:last-child .k-button:hover { 
+                background: var(--ica-error-hover) !important; 
+                border-color: var(--ica-error-hover) !important; 
+              }
+            `}</style>
+            <div onClick={e => {
+              // Handle button clicks
+              const target = e.target.closest('.k-button');
+              if (target) {
+                const text = target.textContent.trim();
+                if (text === 'No') cancelNavigation();
+                if (text === 'Yes') confirmNavigation();
+              }
+            }}>
+              <ConfirmationDialog
+                dialogTitle="Unsaved Changes"
+                dialogText="You have unsaved changes. Are you sure you want to leave?"
+                showCancel={true}
+                customCancelButton="No"
+                customConfirmButton="Yes"
+              />
+            </div>
+          </div>
+        )}
       </div>
     );
   }

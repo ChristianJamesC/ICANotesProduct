@@ -3537,7 +3537,11 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
               </tr>
             </thead>
             <tbody>
-              {programs.map(p => (
+              {programs.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="grid-empty">No records available.</td>
+                </tr>
+              ) : programs.map(p => (
                 <tr key={p.id} style={{ cursor: 'pointer' }} onClick={() => onEdit(p.id)}>
                   <td style={{ fontWeight: 'var(--ica-font-weight-700)' }}>{p.name}</td>
                   <td>
@@ -3757,11 +3761,13 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                       </td>
                       <td>
                         <div className="row-actions">
-                          <div className="icon-btn">
+                          <div className="icon-btn" title="Edit" style={{ cursor: 'pointer', color: 'var(--ica-secondary-active)', display: 'inline-flex' }}>
                             <SvgIcon svgIcon="ica-pencil" width={14} height={14} />
                           </div>
-                          <div className="icon-btn">
-                            <SvgIcon svgIcon="ica-trash" width={14} height={14} />
+                          <div className="icon-btn" title="Delete" style={{ cursor: 'pointer', color: 'var(--ica-secondary-active)', display: 'inline-flex' }}>
+                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M1.5 3.5h11M4.5 3.5V2.5a1 1 0 011-1h3a1 1 0 011 1v1M11 3.5l-.5 8a1 1 0 01-1 1h-5a1 1 0 01-1-1l-.5-8M5.5 6v4M8.5 6v4"/>
+                            </svg>
                           </div>
                         </div>
                       </td>
@@ -7076,7 +7082,13 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                           </tr>
                         </thead>
                         <tbody>
-                          {(staffScratchMode ? Object.keys(form.noteAccess) : form.noteTypes.concat(
+                          {((staffScratchMode ? Object.keys(form.noteAccess) : form.noteTypes.concat(
+                            Object.keys(form.noteAccess).filter(k => !form.noteTypes.includes(k))
+                          )).length === 0) ? (
+                            <tr>
+                              <td colSpan={3} className="grid-empty">No records available.</td>
+                            </tr>
+                          ) : (staffScratchMode ? Object.keys(form.noteAccess) : form.noteTypes.concat(
                             Object.keys(form.noteAccess).filter(k => !form.noteTypes.includes(k))
                           )).map((nt, i) => {
                             const isUnconfigured = !form.noteTypes.includes(nt);
@@ -8425,7 +8437,11 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 </tr>
               </thead>
               <tbody>
-                {assignments.map(a => (
+                {assignments.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="grid-empty">No records available.</td>
+                  </tr>
+                ) : assignments.map(a => (
                   <tr key={a.id}>
                     <td style={{ fontWeight:'var(--ica-font-weight-700)' }}>{a.name}</td>
                     <td>

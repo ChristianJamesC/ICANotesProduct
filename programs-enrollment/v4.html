@@ -2788,7 +2788,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       active: true,
       codes: ['90837', '90847', '90832', '90834', '90846', '90889'],
       noteTypes: ['Progress Note', 'Treatment Plan', 'Discharge Summary', 'Initial Assessment'],
+      forms: ['DLA-20 (adult)', 'Consent to Treat', 'HIPAA Notice'],
       consents: ['Consent to Treat', 'HIPAA Notice', 'Release of Information'],
+      team: ['sarah-chen', 'michael-torres', 'jennifer-lee'],
       encounterSettings: [],
     },
     {
@@ -2802,7 +2804,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       active: true,
       codes: ['H2016', 'H2018', 'H0032', '90889'],
       noteTypes: ['PRP Complete Evaluation', 'Case Management Note', 'Monthly Progress Summary', 'Coordination of Care', 'Discharge Summary'],
+      forms: ['DLA-20 (adult)', 'DLA-20 Youth', 'Consent to Treat', 'PRP Program Consent'],
       consents: ['Consent to Treat', 'PRP Program Consent', 'HIPAA Notice', 'Release of Information'],
+      team: ['sarah-chen', 'david-nguyen', 'amanda-brooks'],
       encounterSettings: [
         { setting: 'Onsite', pos: '52' },
         { setting: 'Offsite', pos: '15' },
@@ -3510,9 +3514,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       setEditingId(p.id);
       setEditForm({
         name: p.name,
-        type: p.type,
-        billingNpi: p.billingNpi,
-        payer: p.payer || '',
+        noteTypes: p.noteTypes || [],
+        forms: p.forms || [],
+        team: p.team || [],
       });
     }
 
@@ -3529,17 +3533,44 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       setEditForm({});
     }
 
-    const programTypeOptions = [
-      { value: 'Unit-based', label: 'Unit-based' },
-      { value: 'Monthly threshold', label: 'Monthly threshold' },
-      { value: 'Per-diem', label: 'Per-diem' },
+    const noteTypeOptions = [
+      { value: 'Progress Note', label: 'Progress Note' },
+      { value: 'Treatment Plan', label: 'Treatment Plan' },
+      { value: 'Initial Assessment', label: 'Initial Assessment' },
+      { value: 'Discharge Summary', label: 'Discharge Summary' },
+      { value: 'PRP Complete Evaluation', label: 'PRP Complete Evaluation' },
+      { value: 'Case Management Note', label: 'Case Management Note' },
+      { value: 'Monthly Progress Summary', label: 'Monthly Progress Summary' },
+      { value: 'Coordination of Care', label: 'Coordination of Care' },
     ];
+
+    const formOptions = [
+      { value: 'DLA-20 (adult)', label: 'DLA-20 (adult)' },
+      { value: 'DLA-20 Youth', label: 'DLA-20 Youth' },
+      { value: 'Consent to Treat', label: 'Consent to Treat' },
+      { value: 'PRP Program Consent', label: 'PRP Program Consent' },
+      { value: 'HIPAA Notice', label: 'HIPAA Notice' },
+      { value: 'Release of Information', label: 'Release of Information' },
+    ];
+
+    const staffOptions = [
+      { value: 'sarah-chen', label: 'Sarah Chen' },
+      { value: 'michael-torres', label: 'Michael Torres' },
+      { value: 'jennifer-lee', label: 'Jennifer Lee' },
+      { value: 'david-nguyen', label: 'David Nguyen' },
+      { value: 'amanda-brooks', label: 'Amanda Brooks' },
+      { value: 'robert-kim', label: 'Robert Kim' },
+    ];
+
+    function getStaffNames(ids) {
+      return ids.map(id => staffOptions.find(s => s.value === id)?.label || id).join(', ');
+    }
 
     return (
       <div className="content-card">
         <div className="section-heading">Programs</div>
         <p style={{ fontSize:'var(--font-size-14)', color:'var(--ica-secondary-active)', marginBottom:'var(--ica-spacing-8)' }}>
-          Configure billing identity, service codes, and artifacts for each program your practice operates.
+          Configure note types, forms, and team assignments for each program your practice operates.
         </p>
 
         <div className="grid-wrap">
@@ -3550,20 +3581,20 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           </div>
           <table className="kgrid" style={{ tableLayout: 'fixed' }}>
             <colgroup>
-              <col style={{ width: '200px' }} />
-              <col style={{ width: '150px' }} />
-              <col style={{ width: '140px' }} />
-              <col style={{ width: '140px' }} />
+              <col style={{ width: '160px' }} />
               <col style={{ width: '70px' }} />
+              <col style={{ width: '220px' }} />
+              <col style={{ width: '200px' }} />
+              <col style={{ width: '180px' }} />
               <col style={{ width: '70px' }} />
             </colgroup>
             <thead>
               <tr>
                 <th>Program Name</th>
-                <th>Type</th>
-                <th>Billing NPI</th>
-                <th>Payer</th>
                 <th style={{ textAlign: 'center' }}>Active</th>
+                <th>Note Types</th>
+                <th>Forms</th>
+                <th>Assigned Team</th>
                 <th></th>
               </tr>
             </thead>
@@ -3587,36 +3618,34 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                           style={{ width: '100%' }}
                         />
                       </td>
-                      <td>
-                        <SingleSelect
-                          value={editForm.type}
-                          onChange={v => setEditForm(f => ({ ...f, type: v }))}
-                          options={programTypeOptions}
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          className="f-input"
-                          value={editForm.billingNpi}
-                          onChange={e => setEditForm(f => ({ ...f, billingNpi: e.target.value }))}
-                          style={{ width: '100%', fontFamily: 'monospace', fontSize: 'var(--font-size-12)' }}
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          className="f-input"
-                          value={editForm.payer}
-                          onChange={e => setEditForm(f => ({ ...f, payer: e.target.value }))}
-                          placeholder="—"
-                          style={{ width: '100%', fontSize: 'var(--font-size-12)' }}
-                        />
-                      </td>
                       <td style={{ textAlign: 'center' }}>
                         <div onClick={() => onToggle(p.id)} style={{ cursor: 'pointer', display: 'inline-block' }}>
                           <Toggle controlValue={p.active} size="medium" />
                         </div>
+                      </td>
+                      <td>
+                        <SearchableMultiSelect
+                          value={editForm.noteTypes}
+                          onChange={v => setEditForm(f => ({ ...f, noteTypes: v }))}
+                          options={noteTypeOptions}
+                          placeholder="Select..."
+                        />
+                      </td>
+                      <td>
+                        <SearchableMultiSelect
+                          value={editForm.forms}
+                          onChange={v => setEditForm(f => ({ ...f, forms: v }))}
+                          options={formOptions}
+                          placeholder="Select..."
+                        />
+                      </td>
+                      <td>
+                        <SearchableMultiSelect
+                          value={editForm.team}
+                          onChange={v => setEditForm(f => ({ ...f, team: v }))}
+                          options={staffOptions}
+                          placeholder="Select..."
+                        />
                       </td>
                       <td style={{ textAlign: 'center' }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--ica-spacing-4)' }}>
@@ -3635,17 +3664,31 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 return (
                   <tr key={p.id} style={{ opacity: p.active ? 1 : 0.5 }}>
                     <td style={{ fontWeight: 'var(--ica-font-weight-700)' }}>{p.name}</td>
-                    <td>
-                      <span style={{ padding: '2px 8px', borderRadius: 'var(--ica-border-radius-6)', fontSize: 'var(--font-size-12)', background: 'var(--ica-primary-subtle)', color: 'var(--ica-primary)' }}>
-                        {p.type}
-                      </span>
-                    </td>
-                    <td style={{ fontFamily: 'monospace', fontSize: 'var(--font-size-12)' }}>{p.billingNpi}</td>
-                    <td style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>{p.payer || '—'}</td>
                     <td style={{ textAlign: 'center' }}>
                       <div onClick={e => { e.stopPropagation(); onToggle(p.id); }} style={{ cursor: 'pointer', display: 'inline-block' }}>
                         <Toggle controlValue={p.active} size="medium" />
                       </div>
+                    </td>
+                    <td style={{ fontSize: 'var(--font-size-12)' }}>
+                      {(p.noteTypes || []).length > 0 ? (
+                        <span style={{ color: 'var(--ica-secondary-active)' }}>
+                          {p.noteTypes.slice(0, 2).join(', ')}{p.noteTypes.length > 2 ? ` +${p.noteTypes.length - 2} more` : ''}
+                        </span>
+                      ) : '—'}
+                    </td>
+                    <td style={{ fontSize: 'var(--font-size-12)' }}>
+                      {(p.forms || []).length > 0 ? (
+                        <span style={{ color: 'var(--ica-secondary-active)' }}>
+                          {p.forms.slice(0, 2).join(', ')}{p.forms.length > 2 ? ` +${p.forms.length - 2} more` : ''}
+                        </span>
+                      ) : '—'}
+                    </td>
+                    <td style={{ fontSize: 'var(--font-size-12)' }}>
+                      {(p.team || []).length > 0 ? (
+                        <span style={{ color: 'var(--ica-secondary-active)' }}>
+                          {getStaffNames(p.team.slice(0, 2))}{p.team.length > 2 ? ` +${p.team.length - 2} more` : ''}
+                        </span>
+                      ) : '—'}
                     </td>
                     <td style={{ textAlign: 'center' }}>
                       <div
@@ -6582,12 +6625,12 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       codes: phase === 1 ? [] : ['H0002-HB', 'H2016', 'H2018', '90889-HG', '00000'],
       // Step 3: Time-based rules (clocks)
       clocks: phase === 1 ? [] : [
-        { type: 'note', item: 'PRP Complete Evaluation', from: 'Enrollment start', days: 30, daysMinor: 14, lapse: ['Block release'] },
-        { type: 'note', item: 'Treatment Plan', from: 'Enrollment start', days: 30, daysMinor: null, lapse: ['Warn', 'Block release'] },
-        { type: 'note', item: 'Treatment Plan', from: 'Last plan review', days: 180, daysMinor: 90, lapse: ['Warn'] },
-        { type: 'form', item: 'Consent to treat', from: 'Enrollment start', days: 14, daysMinor: null, lapse: ['Packet incomplete'] },
-        { type: 'assessment', item: 'DLA-20 (adult)', from: 'Enrollment start', days: 90, daysMinor: null, lapse: ['Warn'] },
-        { type: 'encounter', item: 'any', from: 'Enrollment start', days: 30, daysMinor: null, lapse: ['Warn', 'Warn supervisor'] },
+        { type: 'note', item: 'PRP Complete Evaluation', from: 'Enrollment start', days: 30, daysMinor: 14, lapse: ['Block release'], notify: ['principal-clinician'] },
+        { type: 'note', item: 'Treatment Plan', from: 'Enrollment start', days: 30, daysMinor: null, lapse: ['Warn', 'Block release'], notify: ['principal-clinician', 'clinical-team'] },
+        { type: 'note', item: 'Treatment Plan', from: 'Last plan review', days: 180, daysMinor: 90, lapse: ['Warn'], notify: ['principal-clinician'] },
+        { type: 'form', item: 'Consent to treat', from: 'Enrollment start', days: 14, daysMinor: null, lapse: ['Packet incomplete'], notify: ['principal-clinician', 'sarah-chen'] },
+        { type: 'assessment', item: 'DLA-20 (adult)', from: 'Enrollment start', days: 90, daysMinor: null, lapse: ['Warn'], notify: ['clinical-team'] },
+        { type: 'encounter', item: 'any', from: 'Enrollment start', days: 30, daysMinor: null, lapse: ['Warn', 'Warn supervisor'], notify: ['principal-clinician', 'sarah-chen'] },
       ],
       // Step 4: Conditional rules — NEW STRUCTURE
       appliedRules: phase === 1 ? [] : ['auth-2', 'field-2', 'field-3', 'artifact-1'],
@@ -6624,6 +6667,10 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       // Step 4: Staff & Credentialing
       // Starts empty — admin pulls from Note Settings based on Clinical Scope notes
       noteAccess: {}, // { [noteType]: [staffId, ...] }
+      // Notification recipients for overdue items
+      notifyPrincipalClinician: true,
+      notifyClinicalTeam: false,
+      notifyAdditionalStaff: [], // array of staff IDs
       // Step 1 addition: conflicting programs
       conflictingPrograms: ['ACT', 'TCM'],
       // Per-code encounter settings (Change 1)
@@ -7977,7 +8024,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                   <div className="grid-toolbar">
                     <div onClick={() => setForm(f => ({
                       ...f,
-                      clocks: [...f.clocks, { type: 'note', item: '', from: 'Enrollment start', days: 30, daysMinor: null, lapse: ['Warn'] }]
+                      clocks: [...f.clocks, { type: 'note', item: '', from: 'Enrollment start', days: 30, daysMinor: null, lapse: ['Warn'], notify: ['principal-clinician'] }]
                     }))} style={{ cursor: 'pointer' }}>
                       <Button title="+ Add" themeColor="primary" fillMode="solid" size="medium" />
                     </div>
@@ -7990,14 +8037,15 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                         <th style={{ width: 160 }}>Starts From</th>
                         <th style={{ width: 80 }}>Due After</th>
                         {phase === 2 && <th style={{ width: 70 }}>Minors</th>}
-                        <th>On Lapse</th>
+                        <th style={{ width: 140 }}>On Lapse</th>
+                        <th style={{ width: 180 }}>Notify</th>
                         <th style={{ width: 40 }}></th>
                       </tr>
                     </thead>
                     <tbody>
                       {form.clocks.length === 0 ? (
                         <tr>
-                          <td colSpan={phase === 2 ? 7 : 6} className="grid-empty">No records available.</td>
+                          <td colSpan={phase === 2 ? 8 : 7} className="grid-empty">No records available.</td>
                         </tr>
                       ) : form.clocks.map((clock, i) => (
                         <tr key={i}>
@@ -8081,6 +8129,22 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                                 setForm(f => ({ ...f, clocks }));
                               }}
                               options={lapseOptions}
+                              placeholder="Select..."
+                            />
+                          </td>
+                          <td>
+                            <SearchableMultiSelect
+                              value={Array.isArray(clock.notify) ? clock.notify : (clock.notify ? [clock.notify] : [])}
+                              onChange={v => {
+                                const clocks = [...form.clocks];
+                                clocks[i] = { ...clocks[i], notify: v };
+                                setForm(f => ({ ...f, clocks }));
+                              }}
+                              options={[
+                                { value: 'principal-clinician', label: 'Principal Clinician' },
+                                { value: 'clinical-team', label: 'Clinical Team' },
+                                ...allPracticeStaff.map(s => ({ value: s.id, label: s.name }))
+                              ]}
                               placeholder="Select..."
                             />
                           </td>

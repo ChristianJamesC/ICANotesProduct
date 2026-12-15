@@ -1168,7 +1168,7 @@
        Grid / Table
     ============================================================ */
     .grid-wrap    { border: 1px solid var(--ica-color-border); border-radius: var(--ica-border-radius-8); overflow: hidden; }
-    .grid-toolbar { height: 49px; background: var(--ica-secondary-subtle); border-bottom: 1px solid var(--ica-secondary-emphasis); display: flex; align-items: center; padding: 0 var(--ica-spacing-12); gap: var(--ica-spacing-12); }
+    .grid-toolbar { height: 47px; background: var(--ica-secondary-subtle); border-bottom: 1px solid var(--ica-secondary-emphasis); display: flex; align-items: center; justify-content: flex-end; padding: var(--ica-spacing-8); gap: var(--ica-spacing-12); box-sizing: border-box; }
     .kgrid { width: 100%; border-collapse: collapse; font-size: var(--font-size-14); color: var(--ica-color-on-app-surface); table-layout: fixed; }
 
     /* ============================================================
@@ -2943,8 +2943,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 {options.map(opt => (
                   <div
                     key={opt.value}
-                    className={`ms-item${value === opt.value ? ' ms-selected' : ''}`}
-                    onClick={() => { onChange(opt.value); setOpen(false); }}
+                    className={`ms-item${value === opt.value ? ' ms-selected' : ''}${opt.disabled ? ' ms-item-disabled' : ''}`}
+                    onClick={() => { if (!opt.disabled) { onChange(opt.value); setOpen(false); } }}
+                    style={opt.disabled ? { color: 'var(--ica-secondary-active)', fontSize: 'var(--font-size-10)', cursor: 'default', pointerEvents: 'none', padding: '4px 10px', letterSpacing: '0.3px' } : {}}
                   >
                     {opt.label}
                   </div>
@@ -3726,50 +3727,48 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             <p style={{ fontSize:'var(--font-size-14)', color:'var(--ica-secondary-active)', marginBottom:'var(--ica-spacing-16)' }}>
               Override Place of Service based on encounter setting. If no override is configured, the site's default POS is used.
             </p>
-            {form.encounterSettings.length > 0 ? (
-              <div className="grid-wrap">
-                <table className="kgrid">
-                  <thead>
+            <div className="grid-wrap">
+              <div className="grid-toolbar">
+                <div onClick={() => {}} style={{ cursor:'pointer' }}>
+                  <Button title="+ Add Setting" themeColor="primary" fillMode="solid" size="medium" />
+                </div>
+              </div>
+              <table className="kgrid">
+                <thead>
+                  <tr>
+                    <th>Encounter Setting</th>
+                    <th>POS Override</th>
+                    <th style={{ width:80 }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {form.encounterSettings.length === 0 ? (
                     <tr>
-                      <th>Encounter Setting</th>
-                      <th>POS Override</th>
-                      <th style={{ width:80 }}>Actions</th>
+                      <td colSpan={3} className="grid-empty">No records available.</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {form.encounterSettings.map((s, i) => (
-                      <tr key={i}>
-                        <td style={{ fontWeight:'var(--ica-font-weight-700)' }}>{s.setting}</td>
-                        <td>
-                          <span style={{ fontFamily:'monospace' }}>POS {s.pos}</span>
-                          <span style={{ color:'var(--ica-secondary-active)', marginLeft:'var(--ica-spacing-8)' }}>
-                            ({s.pos === '52' ? 'Outpatient Facility' : s.pos === '15' ? 'Mobile Unit' : 'Other'})
-                          </span>
-                        </td>
-                        <td>
-                          <div className="row-actions">
-                            <div className="icon-btn">
-                              <SvgIcon svgIcon="ica-pencil" width={14} height={14} />
-                            </div>
-                            <div className="icon-btn">
-                              <SvgIcon svgIcon="ica-trash" width={14} height={14} />
-                            </div>
+                  ) : form.encounterSettings.map((s, i) => (
+                    <tr key={i}>
+                      <td style={{ fontWeight:'var(--ica-font-weight-700)' }}>{s.setting}</td>
+                      <td>
+                        <span style={{ fontFamily:'monospace' }}>POS {s.pos}</span>
+                        <span style={{ color:'var(--ica-secondary-active)', marginLeft:'var(--ica-spacing-8)' }}>
+                          ({s.pos === '52' ? 'Outpatient Facility' : s.pos === '15' ? 'Mobile Unit' : 'Other'})
+                        </span>
+                      </td>
+                      <td>
+                        <div className="row-actions">
+                          <div className="icon-btn">
+                            <SvgIcon svgIcon="ica-pencil" width={14} height={14} />
                           </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div style={{ padding:'var(--ica-spacing-24)', textAlign:'center', background:'var(--ica-secondary-subtle)', borderRadius:'var(--ica-border-radius-8)', color:'var(--ica-secondary-active)' }}>
-                No encounter settings configured. This program will use the site's default POS.
-              </div>
-            )}
-            <div style={{ marginTop:'var(--ica-spacing-16)' }}>
-              <div onClick={() => {}} style={{ cursor:'pointer', display:'inline-block' }}>
-                <Button title="Add Setting" themeColor="secondary" fillMode="outline" size="medium" svgIcon="ica-plus" />
-              </div>
+                          <div className="icon-btn">
+                            <SvgIcon svgIcon="ica-trash" width={14} height={14} />
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
@@ -4873,7 +4872,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   /* ============================================================
      FormTreePicker - Expandable category tree for selecting forms
   ============================================================ */
-  function FormTreePicker({ value = [], onChange, categories }) {
+  function FormTreePicker({ value = [], onChange, categories, onClose }) {
     const [expanded, setExpanded] = useState({});
     const [open, setOpen] = useState(false);
     const [pos, setPos] = useState({});
@@ -4952,6 +4951,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     function handleClose() {
       setOpen(false);
       setSearch('');
+      if (onClose) onClose();
     }
 
     return (
@@ -5676,23 +5676,26 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
      Program Setup Wizard - Matching PRP Workflow
      7 Steps: Identity → POS & Codes → Clocks → Rules → Rates → Artifacts → Review
   ============================================================ */
-  function ProgramSetupWizard({ onClose, onComplete, practiceNoteAccess = {} }) {
-    const [step, setStep] = useState(1);
+  function ProgramSetupWizard({ onClose, onComplete, practiceNoteAccess = {}, phase = 1 }) {
+    const [staffScratchMode, setStaffScratchMode] = useState(false);
+    const [showConsentTreePicker, setShowConsentTreePicker] = useState(false);
+    const PHASE_STEP_NUMS = phase === 1 ? [1, 5, 6, 7, 8] : [1, 2, 3, 4, 5, 6, 7, 8];
+    const [step, setStep] = useState(PHASE_STEP_NUMS[0]);
     const [form, setForm] = useState({
       // Step 1: Identity (with template dropdown)
-      template: 'mdprp',
-      name: 'PRP',
-      billingEngine: 'monthly-threshold',
-      billingNpi: '1467xxxxxx',
-      billingMa: 'MA 00412xx',
-      payer: 'carelon-md',
-      modifierSource: 'enrollment',
+      template: phase === 1 ? 'blank' : 'mdprp',
+      name: phase === 1 ? '' : 'PRP',
+      billingEngine: phase === 1 ? '' : 'monthly-threshold',
+      billingNpi: phase === 1 ? '' : '1467xxxxxx',
+      billingMa: phase === 1 ? '' : 'MA 00412xx',
+      payer: phase === 1 ? '' : 'carelon-md',
+      modifierSource: phase === 1 ? '' : 'enrollment',
       // Step 2: POS & Sites
-      posOverrides: { onsite: '52', offsite: '15' },
-      sites: ['annapolis', 'glen-burnie'],
-      codes: ['H0002-HB', 'H2016', 'H2018', '90889-HG', '00000'],
+      posOverrides: phase === 1 ? { onsite: '', offsite: '' } : { onsite: '52', offsite: '15' },
+      sites: phase === 1 ? [] : ['annapolis', 'glen-burnie'],
+      codes: phase === 1 ? [] : ['H0002-HB', 'H2016', 'H2018', '90889-HG', '00000'],
       // Step 3: Time-based rules (clocks)
-      clocks: [
+      clocks: phase === 1 ? [] : [
         { type: 'note', item: 'PRP Complete Evaluation', from: 'Enrollment start', days: 30, daysMinor: 14, lapse: ['Block release'] },
         { type: 'note', item: 'Treatment Plan', from: 'Enrollment start', days: 30, daysMinor: null, lapse: ['Warn', 'Block release'] },
         { type: 'note', item: 'Treatment Plan', from: 'Last plan review', days: 180, daysMinor: 90, lapse: ['Warn'] },
@@ -5701,7 +5704,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         { type: 'encounter', item: 'any', from: 'Enrollment start', days: 30, daysMinor: null, lapse: ['Warn', 'Warn supervisor'] },
       ],
       // Step 4: Conditional rules — NEW STRUCTURE
-      appliedRules: ['auth-2', 'field-2', 'field-3', 'artifact-1'],  // IDs from library
+      appliedRules: phase === 1 ? [] : ['auth-2', 'field-2', 'field-3', 'artifact-1'],
       programRules: [],  // Rules created specifically for this program
       // Step 5: Rates
       rates: [
@@ -5715,17 +5718,17 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       ],
 
       // Step 6: Artifacts & Consents
-      noteTypes: ['Complete Evaluation (PRP)', 'Treatment plan', 'Plan review', 'PRP encounter', 'Monthly progress summary', 'Coordination of care note', 'Discharge Summary'],
-      forms: ['DLA-20 (adult)', 'DLA-20 Youth', 'Consent to treat', 'PRP program consent', 'Release to treating provider', 'Request for PRP'],
+      noteTypes: phase === 1 ? [] : ['Complete Evaluation (PRP)', 'Treatment plan', 'Plan review', 'PRP encounter', 'Monthly progress summary', 'Coordination of care note', 'Discharge Summary'],
+      forms: phase === 1 ? [] : ['DLA-20 (adult)', 'DLA-20 Youth', 'Consent to treat', 'PRP program consent', 'Release to treating provider', 'Request for PRP'],
       // Go-Sessions tablet intake package
-      intakePackageForms: ['Consent to treat', 'PRP program consent', 'Release to treating provider', 'DLA-20 (adult)'],
+      intakePackageForms: phase === 1 ? [] : ['Consent to treat', 'PRP program consent', 'Release to treating provider', 'DLA-20 (adult)'],
       // Form packages for enrollment
       enrollmentPackage: 'prp-intake',
       formPackages: [
         { id: 'prp-intake', name: 'PRP Intake Package', forms: ['Consent to treat', 'PRP program consent', 'Release to treating provider', 'DLA-20 (adult)'] },
         { id: 'prp-transition', name: 'PRP Transition Package', forms: ['PRP program consent', 'Release to treating provider'] },
       ],
-      consents: [
+      consents: phase === 1 ? [] : [
         { name: 'Consent to treat', timing: 'required' },
         { name: 'PRP program consent', timing: 'required' },
         { name: 'Release to treating provider', timing: '14days' },
@@ -5809,15 +5812,15 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     }
 
     function goToStep(newStep) {
-      // Auto-populate staff when entering Step 7 for the first time
-      if (newStep === 7 && Object.keys(form.noteAccess).length === 0) {
+      // Phase 2 only: auto-populate staff when entering Step 7 for the first time
+      if (newStep === 7 && phase === 2 && Object.keys(form.noteAccess).length === 0) {
         populateFromPractice();
       }
       setStep(newStep);
       if (bodyRef.current) bodyRef.current.scrollTop = 0;
     }
 
-    const STEPS = [
+    const ALL_STEPS = [
       { num: 1, label: 'Identity' },
       { num: 2, label: 'Billing' },
       { num: 3, label: 'Codes' },
@@ -5827,6 +5830,12 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       { num: 7, label: 'Staff & Clocks' },
       { num: 8, label: 'Review' },
     ];
+    const STEPS = ALL_STEPS.filter(s => PHASE_STEP_NUMS.includes(s.num));
+    const stepIdx = PHASE_STEP_NUMS.indexOf(step);
+    const isFirstStep = stepIdx === 0;
+    const isLastStep  = stepIdx === PHASE_STEP_NUMS.length - 1;
+    function nextStep() { if (!isLastStep) goToStep(PHASE_STEP_NUMS[stepIdx + 1]); }
+    function prevStep() { if (!isFirstStep) goToStep(PHASE_STEP_NUMS[stepIdx - 1]); }
 
     const templateOptions = [
       { value: 'mdprp', label: 'Maryland PRP (Carelon)' },
@@ -6129,7 +6138,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
     function canContinue() {
       switch (step) {
-        case 1: return form.name && form.billingEngine;
+        case 1: return form.name && (phase === 1 || form.billingEngine);
         case 2: return form.billingNpi;
         case 3: return form.codes.length > 0;
         case 4: return true; // Rates
@@ -6167,18 +6176,18 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             {STEPS.map((s, i) => (
               <div
                 key={s.num}
-                className={`wizard-step ${step === s.num ? 'active' : ''} ${step > s.num ? 'completed' : ''}`}
-                onClick={() => step > s.num && setStep(s.num)}
-                style={{ cursor: step > s.num ? 'pointer' : 'default' }}
+                className={`wizard-step ${step === s.num ? 'active' : ''} ${stepIdx > i ? 'completed' : ''}`}
+                onClick={() => stepIdx > i && setStep(s.num)}
+                style={{ cursor: stepIdx > i ? 'pointer' : 'default' }}
               >
                 <div className="wizard-step-circle-wrap">
                   <div className="wizard-step-num">
-                    {step > s.num ? <SvgIcon svgIcon="ica-checkmark" width={12} height={12} color="white" /> : s.num}
+                    {stepIdx > i ? <SvgIcon svgIcon="ica-checkmark" width={12} height={12} color="white" /> : i + 1}
                   </div>
                   <span className="wizard-step-label">{s.label}</span>
                 </div>
                 {i < STEPS.length - 1 && (
-                  <div className={`wizard-step-connector ${step > s.num ? 'completed' : ''}`} />
+                  <div className={`wizard-step-connector ${stepIdx > i ? 'completed' : ''}`} />
                 )}
               </div>
             ))}
@@ -6193,62 +6202,52 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                 <div>
                   <div className="wizard-section-title">Program Identity</div>
                   <div className="wizard-section-desc">
-                    Start from a template or build from scratch. Templates pre-fill clocks, rules, codes and rates from published payer guidance—everything is editable.
+                    {phase === 1
+                      ? "Give your program a name to get started. You'll configure billing, codes, and rates in a later phase."
+                      : 'Start from a template or build from scratch. Templates pre-fill clocks, rules, codes and rates from published payer guidance—everything is editable.'}
                   </div>
                 </div>
-
-                <div className="field-row">
-                  <div className="field">
-                    <label className="field-label">Start from template</label>
-                    <SingleSelect
-                      value={form.template}
-                      onChange={v => {
-                        // When selecting "blank", wipe all configurable fields but keep billing identities
-                        if (v === 'blank') {
-                          setForm(f => ({
-                            ...f,
-                            template: v,
-                            name: '',
-                            billingEngine: '',
-                            modifierSource: '',
-                            payer: '',
-                            posOverrides: { onsite: '', offsite: '' },
-                            codes: [],
-                            clocks: [],
-                            rules: [],
-                            rates: [],
-                            noteTypes: [],
-                            forms: [],
-                            consents: [],
-                            intakePackageForms: [],
-                            // Keep billing identities (NPI, MA) - these are practice config
-                          }));
-                        } else {
-                          setForm(f => ({ ...f, template: v }));
-                        }
-                      }}
-                      options={templateOptions}
-                    />
-                    <div className="field-hint">
-                      {form.template === 'blank' 
-                        ? 'Starting fresh—configure everything from scratch' 
-                        : 'Pre-fills configuration from payer guidance'}
+                {phase === 2 && (
+                  <div className="field-row">
+                    <div className="field">
+                      <label className="field-label">Start from template</label>
+                      <SingleSelect
+                        value={form.template}
+                        onChange={v => {
+                          if (v === 'blank') {
+                            setForm(f => ({
+                              ...f, template: v, name: '', billingEngine: '', modifierSource: '',
+                              payer: '', posOverrides: { onsite: '', offsite: '' }, codes: [],
+                              clocks: [], rules: [], rates: [], noteTypes: [], forms: [],
+                              consents: [], intakePackageForms: [],
+                            }));
+                          } else {
+                            setForm(f => ({ ...f, template: v }));
+                          }
+                        }}
+                        options={templateOptions}
+                      />
+                      <div className="field-hint">
+                        {form.template === 'blank' ? 'Starting fresh—configure everything from scratch' : 'Pre-fills configuration from payer guidance'}
+                      </div>
+                    </div>
+                    <div className="field">
+                      <label className="field-label">Program Name <span className="field-required">*</span></label>
+                      <input type="text" className="f-input" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder={form.template === 'blank' ? 'Enter program name...' : ''} />
+                      <div className="field-hint">Free text</div>
                     </div>
                   </div>
-                  <div className="field">
+                )}
+                {phase === 1 && (
+                  <div className="field" style={{ maxWidth: 320 }}>
                     <label className="field-label">Program Name <span className="field-required">*</span></label>
-                    <input
-                      type="text"
-                      className="f-input"
-                      value={form.name}
-                      onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                      placeholder={form.template === 'blank' ? 'Enter program name...' : ''}
-                    />
+                    <input type="text" className="f-input" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Enter program name..." />
                     <div className="field-hint">Free text</div>
                   </div>
-                </div>
+                )}
 
-                <div className="field-row">
+                {phase === 2 && (
+                  <div className="field-row">
                   <div className="field">
                     <label className="field-label">Billing Engine <span className="field-required">*</span></label>
                     <SingleSelect
@@ -6268,6 +6267,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                     <div className="field-hint">From fixed list (product)</div>
                   </div>
                 </div>
+)}
               </>
             )}
 
@@ -6584,9 +6584,11 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                                 }}
                                 className="icon-btn"
                                 title="Remove code"
-                                style={{ display: 'inline-flex' }}
+                                style={{ display: 'inline-flex', cursor: 'pointer', color: 'var(--ica-secondary-active)' }}
                               >
-                                <SvgIcon svgIcon="ica-x" width={14} height={14} />
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M1.5 3.5h11M4.5 3.5V2.5a1 1 0 011-1h3a1 1 0 011 1v1M11 3.5l-.5 8a1 1 0 01-1 1h-5a1 1 0 01-1-1l-.5-8M5.5 6v4M8.5 6v4"/>
+                                </svg>
                               </span>
                             </td>
                           </tr>
@@ -6807,84 +6809,165 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                     Select which forms must be completed before or at enrollment, and when they're due.
                   </div>
 
-                  {/* Add consent row */}
-                  {form.consents.length > 0 && (
-                    <div className="grid-wrap" style={{ marginBottom: 'var(--ica-spacing-8)' }}>
-                      <table className="kgrid" style={{ tableLayout: 'auto' }}>
-                        <thead>
-                          <tr>
-                            <th>Form</th>
-                            <th style={{ width: 220 }}>When required</th>
-                            <th style={{ width: 140, textAlign: 'center' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--ica-spacing-6)' }}>
-                                <SvgIcon svgIcon="ica-tablet" width={14} height={14} />
-                                Go-Sessions
-                              </div>
-                            </th>
-                            <th style={{ width: 40 }}></th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {form.consents.map((c, i) => (
-                            <tr key={c.name}>
-                              <td style={{ fontSize: 'var(--font-size-14)' }}>{c.name}</td>
-                              <td>
-                                <SingleSelect
-                                  value={c.timing}
-                                  onChange={v => setForm(f => ({ ...f, consents: f.consents.map((x, j) => j === i ? { ...x, timing: v } : x) }))}
-                                  options={[
-                                    { value: 'required', label: 'Required at enrollment' },
-                                    { value: '14days', label: 'Within 14 days' },
-                                    { value: '30days', label: 'Within 30 days' },
-                                  ]}
-                                />
-                              </td>
-                              <td style={{ textAlign: 'center' }}>
-                                <div
-                                  onClick={() => setForm(f => ({ ...f, consents: f.consents.map((x, j) => j === i ? { ...x, goSessions: !x.goSessions } : x) }))}
-                                  style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--ica-spacing-6)', cursor: 'pointer' }}
-                                >
-                                  <Toggle controlValue={c.goSessions || false} size="medium" />
-                                </div>
-                              </td>
-                              <td style={{ textAlign: 'center' }}>
-                                <span
-                                  onClick={() => setForm(f => ({ ...f, consents: f.consents.filter((_, j) => j !== i) }))}
-                                  style={{ cursor: 'pointer', color: 'var(--ica-secondary-active)', fontSize: 18 }}
-                                >×</span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
+                  {/* Consents table with toolbar */}
+                  {(() => {
+                    const remainingClinical = form.forms.filter(f => !form.consents.some(c => c.name === f));
+                    const allClinicalUsed = form.forms.length > 0 && remainingClinical.length === 0;
+                    const noClinicForms = form.forms.length === 0;
+                    
+                    const handleAddConsent = () => {
+                      if (allClinicalUsed || noClinicForms) {
+                        setShowConsentTreePicker(true);
+                      } else {
+                        setForm(f => ({ ...f, consents: [...f.consents, { name: '', timing: 'required', goSessions: false }] }));
+                      }
+                    };
+                    
+                    return (
+                      <>
+                        <div className="grid-wrap" style={{ marginBottom: 'var(--ica-spacing-8)' }}>
+                          <div className="grid-toolbar">
+                            <div onClick={handleAddConsent} style={{ cursor: 'pointer' }}>
+                              <Button title="+ Add consent" themeColor="primary" fillMode="solid" size="medium" />
+                            </div>
+                          </div>
+                          <table className="kgrid" style={{ tableLayout: 'auto' }}>
+                            <thead>
+                              <tr>
+                                <th>Form</th>
+                                <th style={{ width: 220 }}>When required</th>
+                                <th style={{ width: 140, textAlign: 'center' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--ica-spacing-6)' }}>
+                                    <SvgIcon svgIcon="ica-tablet" width={14} height={14} />
+                                    Go-Sessions
+                                  </div>
+                                </th>
+                                <th style={{ width: 40 }}></th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {form.consents.length === 0 ? (
+                                <tr>
+                                  <td colSpan={4} className="grid-empty">No records available.</td>
+                                </tr>
+                              ) : form.consents.map((c, i) => (
+                                <tr key={i}>
+                                  <td style={{ fontSize: 'var(--font-size-14)' }}>
+                                    {c.name ? (
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)' }}>
+                                        <span>{c.name}</span>
+                                        {!form.forms.includes(c.name) && (
+                                          <span title="This form was not selected in the Clinical step" style={{
+                                            fontSize: 'var(--font-size-10)', fontWeight: 'var(--ica-font-weight-700)',
+                                            color: 'var(--ica-warning-on-surface)', background: 'var(--ica-warning-subtle)',
+                                            border: '1px solid var(--ica-warning)', borderRadius: 'var(--ica-border-radius-4)',
+                                            padding: '1px 6px', whiteSpace: 'nowrap',
+                                          }}>Not in Clinical step</span>
+                                        )}
+                                      </div>
+                                    ) : (
+                                      <SingleSelect
+                                        value={c.name}
+                                        onChange={v => {
+                                          if (!v) return;
+                                          setForm(f => ({ ...f, consents: f.consents.map((x, j) => j === i ? { ...x, name: v } : x) }));
+                                        }}
+                                        options={availableForms.filter(f =>
+                                          form.forms.includes(f.value) &&
+                                          !form.consents.some((x, j) => j !== i && x.name === f.value)
+                                        )}
+                                        placeholder="Select form…"
+                                      />
+                                    )}
+                                  </td>
+                                  <td>
+                                    {c.timing.startsWith('custom:') ? (
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-6)', height: 32 }}>
+                                        <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)', whiteSpace: 'nowrap' }}>Within</span>
+                                        <input
+                                          type="number"
+                                          min="1"
+                                          className="f-input"
+                                          style={{ width: 56, textAlign: 'center', padding: '0 6px' }}
+                                          value={c.timing.replace('custom:', '') || ''}
+                                          placeholder="—"
+                                          onChange={e => setForm(f => ({ ...f, consents: f.consents.map((x, j) => j === i ? { ...x, timing: `custom:${e.target.value}` } : x) }))}
+                                        />
+                                        <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)', whiteSpace: 'nowrap' }}>days</span>
+                                        <span
+                                          onClick={() => setForm(f => ({ ...f, consents: f.consents.map((x, j) => j === i ? { ...x, timing: 'required' } : x) }))}
+                                          style={{ marginLeft: 'auto', fontSize: 'var(--font-size-12)', color: 'var(--ica-primary)', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                                        >Change</span>
+                                      </div>
+                                    ) : (
+                                      <SingleSelect
+                                        value={c.timing}
+                                        onChange={v => setForm(f => ({ ...f, consents: f.consents.map((x, j) => j === i ? { ...x, timing: v === 'custom' ? 'custom:' : v } : x) }))}
+                                        options={[
+                                          { value: 'required', label: 'Required at enrollment' },
+                                          { value: '14days',   label: 'Within 14 days' },
+                                          { value: '30days',   label: 'Within 30 days' },
+                                          { value: '60days',   label: 'Within 60 days' },
+                                          { value: '90days',   label: 'Within 90 days' },
+                                          { value: 'custom',   label: 'Custom timeframe…' },
+                                        ]}
+                                      />
+                                    )}
+                                  </td>
+                                  <td style={{ textAlign: 'center' }}>
+                                    <div
+                                      onClick={() => setForm(f => ({ ...f, consents: f.consents.map((x, j) => j === i ? { ...x, goSessions: !x.goSessions } : x) }))}
+                                      style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--ica-spacing-6)', cursor: 'pointer' }}
+                                    >
+                                      <Toggle controlValue={c.goSessions || false} size="medium" />
+                                    </div>
+                                  </td>
+                                  <td style={{ textAlign: 'center' }}>
+                                    <div
+                                      onClick={() => setForm(f => ({ ...f, consents: f.consents.filter((_, j) => j !== i) }))}
+                                      style={{ cursor: 'pointer', color: 'var(--ica-secondary-active)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                                    >
+                                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M1.5 3.5h11M4.5 3.5V2.5a1 1 0 011-1h3a1 1 0 011 1v1M11 3.5l-.5 8a1 1 0 01-1 1h-5a1 1 0 01-1-1l-.5-8M5.5 6v4M8.5 6v4"/>
+                                      </svg>
+                                    </div>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
 
-                  {/* Add form picker */}
-                  {form.forms.length > 0 ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)' }}>
-                      <div style={{ flex: 1 }}>
-                        <SingleSelect
-                          value=""
-                          onChange={v => {
-                            if (v && !form.consents.find(c => c.name === v)) {
-                              setForm(f => ({ ...f, consents: [...f.consents, { name: v, timing: 'required' }] }));
-                            }
-                          }}
-                          options={[
-                            { value: '', label: '+ Add a form as consent requirement...' },
-                            ...availableForms
-                              .filter(f => form.forms.includes(f.value) && !form.consents.find(c => c.name === f.value))
-                              .map(f => ({ value: f.value, label: f.label }))
-                          ]}
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <div style={{ padding: 'var(--ica-spacing-10)', background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-8)', fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>
-                      Select forms in Step 5 (Clinical Documentation) first to add consent requirements.
-                    </div>
-                  )}
+                        {/* Tree picker for forms not in Clinical step */}
+                        {showConsentTreePicker && (
+                          <div style={{ border: '1px solid var(--ica-color-border)', borderRadius: 'var(--ica-border-radius-8)', marginTop: 'var(--ica-spacing-4)', overflow: 'hidden' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ica-spacing-8) var(--ica-spacing-12)', background: 'var(--ica-warning-subtle)', borderBottom: '1px solid var(--ica-warning)' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-6)', fontSize: 'var(--font-size-12)', color: 'var(--ica-warning-on-surface)', fontWeight: 'var(--ica-font-weight-700)' }}>
+                                <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M7 1L1 13h12L7 1z"/><path d="M7 6v3"/><circle cx="7" cy="11" r=".5" fill="currentColor"/></svg>
+                                These forms were not selected in Clinical Documentation — they will be flagged
+                              </div>
+                              <span onClick={() => setShowConsentTreePicker(false)} style={{ cursor: 'pointer', color: 'var(--ica-secondary-active)', fontSize: 16, lineHeight: 1 }}>×</span>
+                            </div>
+                            <div style={{ padding: 'var(--ica-spacing-8) var(--ica-spacing-12)' }}>
+                              <FormTreePicker
+                                value={form.consents.filter(c => !form.forms.includes(c.name)).map(c => c.name)}
+                                onChange={selected => {
+                                  const clinicalConsents = form.consents.filter(c => form.forms.includes(c.name));
+                                  const extraConsents = selected.map(f => {
+                                    const existing = form.consents.find(c => c.name === f);
+                                    return existing || { name: f, timing: 'required', goSessions: false };
+                                  });
+                                  setForm(f => ({ ...f, consents: [...clinicalConsents, ...extraConsents] }));
+                                }}
+                                onClose={() => setShowConsentTreePicker(false)}
+                                categories={formCategories}
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
 
                 <div className="divider" style={{ margin: '0' }} />
@@ -6921,86 +7004,143 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 
                 {/* Staff Credentialing Matrix */}
                 {Object.keys(form.noteAccess).length === 0 ? (
-                  /* Empty state */
-                  <div style={{ padding: 'var(--ica-spacing-32)', textAlign: 'center', background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-8)', border: '1px solid var(--ica-color-border)' }}>
-                    <div style={{ fontSize: 'var(--font-size-14)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-8)' }}>
-                      No clinician access configured yet
+                  <div style={{ padding: 'var(--ica-spacing-40)', textAlign: 'center', background: 'var(--ica-secondary-subtle)', borderRadius: 'var(--ica-border-radius-8)', border: '1px solid var(--ica-color-border)' }}>
+                    <div style={{ fontSize: 'var(--font-size-16)', fontWeight: 'var(--ica-font-weight-700)', marginBottom: 'var(--ica-spacing-8)' }}>
+                      How do you want to set up clinician access?
                     </div>
-                    <div style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-20)' }}>
-                      Pull clinician assignments from Practice Settings based on the {form.noteTypes.length} note types you selected in Clinical Documentation.
+                    <div style={{ fontSize: 'var(--font-size-14)', color: 'var(--ica-secondary-active)', marginBottom: 'var(--ica-spacing-28)', maxWidth: 480, margin: '0 auto var(--ica-spacing-28)' }}>
+                      Pull clinician assignments from your Practice Note Settings as a starting point, or build the access list from scratch.
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'center', gap: 'var(--ica-spacing-12)' }}>
                       <div onClick={populateFromPractice} style={{ cursor: 'pointer' }}>
-                        <Button title="Pull from Note Settings" themeColor="primary" fillMode="solid" size="medium" />
+                        <Button title="Pull from Practice Settings" themeColor="primary" fillMode="solid" size="medium" />
+                      </div>
+                      <div onClick={() => {
+                        setStaffScratchMode(true);
+                        const seed = {};
+                        form.noteTypes.forEach(nt => { seed[nt] = []; });
+                        if (Object.keys(seed).length === 0) seed[''] = [];
+                        setForm(f => ({ ...f, noteAccess: seed }));
+                      }} style={{ cursor: 'pointer' }}>
+                        <Button title="Configure from scratch" themeColor="secondary" fillMode="outline" size="medium" />
                       </div>
                     </div>
                     <div style={{ marginTop: 'var(--ica-spacing-16)', fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>
-                      Or{' '}
-                      <span onClick={() => alert('Navigate to: Settings → Note Settings')} style={{ color: 'var(--ica-primary)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        configure in Practice Settings → Note Settings
-                        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M4.5 2H2.5C1.95 2 1.5 2.45 1.5 3V9.5C1.5 10.05 1.95 10.5 2.5 10.5H9C9.55 10.5 10 10.05 10 9.5V7.5M7 1.5H10.5M10.5 1.5V5M10.5 1.5L5 7"/>
-                        </svg>
+                      Practice Settings can be updated at{' '}
+                      <span style={{ color: 'var(--ica-primary)', cursor: 'pointer' }} onClick={() => alert('Navigate to: Settings → Note Settings')}>
+                        Settings → Note Settings
                       </span>
                     </div>
                   </div>
                 ) : (
-                  /* Populated — Note Type rows × Clinician picker */
                   <>
-                    {/* Header actions */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-16)', fontSize: 'var(--font-size-12)' }}>
-                        <span style={{ color: 'var(--ica-secondary-active)' }}>{form.noteTypes.length} note types</span>
-                        <span onClick={populateFromPractice} style={{ cursor: 'pointer', color: 'var(--ica-color-on-app-surface)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                          Reset to Note Settings defaults
-                          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="var(--ica-primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M10 6A4 4 0 1 1 6 2M10 2v3H7"/>
-                          </svg>
-                        </span>
-                        <span onClick={() => alert('Navigate to: Settings → Note Settings')} style={{ cursor: 'pointer', color: 'var(--ica-color-on-app-surface)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                          Practice Settings → Note Settings
-                          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="var(--ica-primary)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M4.5 2H2.5C1.95 2 1.5 2.45 1.5 3V9.5C1.5 10.05 1.95 10.5 2.5 10.5H9C9.55 10.5 10 10.05 10 9.5V7.5M7 1.5H10.5M10.5 1.5V5M10.5 1.5L5 7"/>
-                          </svg>
-                        </span>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--ica-spacing-8)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-16)', fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>
+                        {staffScratchMode
+                          ? <span>{Object.keys(form.noteAccess).filter(k => k !== '').length} note types configured</span>
+                          : <span>{form.noteTypes.length} note types</span>
+                        }
+                        {!staffScratchMode && (
+                          <span onClick={populateFromPractice} style={{ cursor: 'pointer', color: 'var(--ica-color-on-app-surface)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            Reset to Note Settings defaults
+                            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="var(--ica-primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10 6A4 4 0 1 1 6 2M10 2v3H7"/></svg>
+                          </span>
+                        )}
                       </div>
-                      <span onClick={() => setForm(f => ({ ...f, noteAccess: {} }))} style={{ cursor: 'pointer', color: 'var(--ica-secondary-active)', fontSize: 'var(--font-size-12)' }}>
+                      <span onClick={() => { setForm(f => ({ ...f, noteAccess: {} })); setStaffScratchMode(false); }} style={{ cursor: 'pointer', color: 'var(--ica-secondary-active)', fontSize: 'var(--font-size-12)' }}>
                         Clear all
                       </span>
                     </div>
-
-                    <div style={{ border: '1px solid var(--ica-color-border)', borderRadius: 'var(--ica-border-radius-8)' }}>
+                    <div className="grid-wrap">
+                      <div className="grid-toolbar">
+                        <div onClick={() => {
+                          const used = Object.keys(form.noteAccess);
+                          const next = availableNoteTypes.find(o => !used.includes(o.value));
+                          if (!next) return;
+                          setForm(f => ({ ...f, noteAccess: { ...f.noteAccess, [next.value]: [] } }));
+                        }} style={{ cursor: 'pointer' }}>
+                          <Button title="+ Add note type" themeColor="primary" fillMode="solid" size="medium" />
+                        </div>
+                      </div>
                       <table className="kgrid" style={{ tableLayout: 'fixed' }}>
                         <colgroup>
                           <col style={{ width: '220px' }} />
                           <col />
+                          <col style={{ width: '32px' }} />
                         </colgroup>
                         <thead>
                           <tr>
                             <th>Note Type</th>
                             <th>Clinicians with Access</th>
+                            <th></th>
                           </tr>
                         </thead>
                         <tbody>
-                          {form.noteTypes.map((nt, i) => (
-                            <tr key={nt}>
-                              <td style={{ fontWeight: 'var(--ica-font-weight-700)' }}>{nt}</td>
-                              <td onClick={e => e.stopPropagation()}>
-                                <SearchableMultiSelect
-                                  value={form.noteAccess[nt] || []}
-                                  onChange={ids => setForm(f => ({ ...f, noteAccess: { ...f.noteAccess, [nt]: ids } }))}
-                                  options={allPracticeStaff.map(s => ({ value: s.id, label: s.name }))}
-                                  placeholder="No clinicians assigned"
-                                />
-                              </td>
-                            </tr>
-                          ))}
+                          {(staffScratchMode ? Object.keys(form.noteAccess) : form.noteTypes.concat(
+                            Object.keys(form.noteAccess).filter(k => !form.noteTypes.includes(k))
+                          )).map((nt, i) => {
+                            const isUnconfigured = !form.noteTypes.includes(nt);
+                            return (
+                              <tr key={i}>
+                                <td style={{ verticalAlign: 'middle', fontWeight: 'var(--ica-font-weight-700)' }}>
+                                  {staffScratchMode ? (
+                                    <SingleSelect
+                                      value={nt}
+                                      onChange={v => {
+                                        if (!v || v === nt) return;
+                                        const keys = Object.keys(form.noteAccess);
+                                        const newAccess = {};
+                                        keys.forEach(k => { newAccess[k === nt ? v : k] = form.noteAccess[k]; });
+                                        setForm(f => ({ ...f, noteAccess: newAccess }));
+                                      }}
+                                      options={availableNoteTypes.filter(o => o.value === nt || !Object.keys(form.noteAccess).includes(o.value))}
+                                      placeholder="Select note type…"
+                                    />
+                                  ) : (
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ica-spacing-8)' }}>
+                                      <span>{nt}</span>
+                                      {isUnconfigured && (
+                                        <span title="This note type was not selected in the Clinical step" style={{
+                                          fontSize: 'var(--font-size-10)', fontWeight: 'var(--ica-font-weight-700)',
+                                          color: 'var(--ica-warning-on-surface)', background: 'var(--ica-warning-subtle)',
+                                          border: '1px solid var(--ica-warning)', borderRadius: 'var(--ica-border-radius-4)',
+                                          padding: '1px 6px', whiteSpace: 'nowrap',
+                                        }}>Not in Clinical step</span>
+                                      )}
+                                    </div>
+                                  )}
+                                </td>
+                                <td onClick={e => e.stopPropagation()} style={{ verticalAlign: 'middle' }}>
+                                  <SearchableMultiSelect
+                                    value={form.noteAccess[nt] || []}
+                                    onChange={ids => setForm(f => ({ ...f, noteAccess: { ...f.noteAccess, [nt]: ids } }))}
+                                    options={allPracticeStaff.map(s => ({ value: s.id, label: s.name }))}
+                                    placeholder="Select clinicians…"
+                                  />
+                                </td>
+                                <td style={{ verticalAlign: 'middle', textAlign: 'center' }}>
+                                  <div onClick={() => {
+                                    const newAccess = { ...form.noteAccess };
+                                    delete newAccess[nt];
+                                    if (!staffScratchMode) {
+                                      setForm(f => ({ ...f, noteAccess: newAccess, noteTypes: f.noteTypes.filter(n => n !== nt) }));
+                                    } else {
+                                      setForm(f => ({ ...f, noteAccess: newAccess }));
+                                    }
+                                  }} style={{ cursor: 'pointer', color: 'var(--ica-secondary-active)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                                      <path d="M1.5 3.5h11M4.5 3.5V2.5a1 1 0 011-1h3a1 1 0 011 1v1M11 3.5l-.5 8a1 1 0 01-1 1h-5a1 1 0 01-1-1l-.5-8M5.5 6v4M8.5 6v4"/>
+                                    </svg>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>
                   </>
                 )}
-
                 <div className="divider" style={{ margin: 'var(--ica-spacing-8) 0' }} />
 
                 {/* Time-based Rules (Clocks) */}
@@ -7013,16 +7153,24 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                   </div>
                 </div>
 
-                <div style={{ border: '1px solid var(--ica-color-border)', borderRadius: 'var(--ica-border-radius-8)' }}>
+                <div className="grid-wrap">
+                  <div className="grid-toolbar">
+                    <div onClick={() => setForm(f => ({
+                      ...f,
+                      clocks: [...f.clocks, { type: 'note', item: '', from: 'Enrollment start', days: 30, daysMinor: null, lapse: ['Warn'] }]
+                    }))} style={{ cursor: 'pointer' }}>
+                      <Button title="+ Add rule" themeColor="primary" fillMode="solid" size="medium" />
+                    </div>
+                  </div>
                   <table className="kgrid">
                     <colgroup>
                       <col style={{ width: '120px' }} />
                       <col style={{ width: '180px' }} />
                       <col style={{ width: '160px' }} />
                       <col style={{ width: '80px' }} />
-                      <col style={{ width: '70px' }} />
+                      {phase === 2 && <col style={{ width: '70px' }} />}
                       <col />
-                      <col style={{ width: '40px' }} />
+                      <col style={{ width: '32px' }} />
                     </colgroup>
                     <thead>
                       <tr>
@@ -7030,7 +7178,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                         <th>Item</th>
                         <th>Starts From</th>
                         <th>Due After</th>
-                        <th>Minors</th>
+                        {phase === 2 && <th>Minors</th>}
                         <th>On Lapse</th>
                         <th></th>
                       </tr>
@@ -7038,8 +7186,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                     <tbody>
                       {form.clocks.length === 0 ? (
                         <tr>
-                          <td colSpan={7} className="grid-empty">
-                            No rules yet. Click "+ Add rule" below.
+                          <td colSpan={phase === 2 ? 7 : 6} className="grid-empty">
+                            No records available.
                           </td>
                         </tr>
                       ) : form.clocks.map((clock, i) => (
@@ -7095,24 +7243,26 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                               <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>d</span>
                             </div>
                           </td>
-                          <td>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                              <input
-                                type="number"
-                                className="f-input"
-                                value={clock.daysMinor || ''}
-                                placeholder="="
-                                min={1}
-                                onChange={e => {
-                                  const clocks = [...form.clocks];
-                                  clocks[i] = { ...clocks[i], daysMinor: e.target.value ? parseInt(e.target.value) : null };
-                                  setForm(f => ({ ...f, clocks }));
-                                }}
-                                style={{ width: 45, height: 32, fontSize: 'var(--font-size-12)', textAlign: 'center' }}
-                              />
-                              <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>d</span>
-                            </div>
-                          </td>
+                          {phase === 2 && (
+                            <td>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                <input
+                                  type="number"
+                                  className="f-input"
+                                  value={clock.daysMinor || ''}
+                                  placeholder="="
+                                  min={1}
+                                  onChange={e => {
+                                    const clocks = [...form.clocks];
+                                    clocks[i] = { ...clocks[i], daysMinor: e.target.value ? parseInt(e.target.value) : null };
+                                    setForm(f => ({ ...f, clocks }));
+                                  }}
+                                  style={{ width: 45, height: 32, fontSize: 'var(--font-size-12)', textAlign: 'center' }}
+                                />
+                                <span style={{ fontSize: 'var(--font-size-12)', color: 'var(--ica-secondary-active)' }}>d</span>
+                              </div>
+                            </td>
+                          )}
                           <td>
                             <SearchableMultiSelect
                               value={Array.isArray(clock.lapse) ? clock.lapse : (clock.lapse ? [clock.lapse] : [])}
@@ -7126,49 +7276,23 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                             />
                           </td>
                           <td style={{ textAlign: 'center' }}>
-                            <button
+                            <div
                               onClick={() => {
                                 const clocks = form.clocks.filter((_, idx) => idx !== i);
                                 setForm(f => ({ ...f, clocks }));
                               }}
-                              style={{ 
-                                border: 'none', 
-                                background: 'transparent', 
-                                color: 'var(--ica-secondary-active)', 
-                                cursor: 'pointer', 
-                                width: 24, 
-                                height: 24,
-                                fontSize: 18,
-                                borderRadius: 'var(--ica-border-radius-4)',
-                                lineHeight: 1
-                              }}
+                              style={{ cursor: 'pointer', color: 'var(--ica-secondary-active)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                               title="Remove rule"
-                            >×</button>
+                            >
+                              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M1.5 3.5h11M4.5 3.5V2.5a1 1 0 011-1h3a1 1 0 011 1v1M11 3.5l-.5 8a1 1 0 01-1 1h-5a1 1 0 01-1-1l-.5-8M5.5 6v4M8.5 6v4"/>
+                              </svg>
+                            </div>
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                </div>
-
-                <div style={{ marginTop: 'var(--ica-spacing-12)' }}>
-                  <span 
-                    onClick={() => setForm(f => ({
-                      ...f,
-                      clocks: [...f.clocks, { type: 'note', item: '', from: 'Enrollment start', days: 30, daysMinor: null, lapse: ['Warn'] }]
-                    }))} 
-                    style={{ 
-                      cursor: 'pointer', 
-                      color: 'var(--ica-primary)', 
-                      fontSize: 'var(--font-size-12)',
-                      fontWeight: 'var(--ica-font-weight-400)',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 'var(--ica-spacing-6)'
-                    }}
-                  >
-                    <span style={{ fontSize: 16 }}>+</span> Add rule
-                  </span>
                 </div>
               </>
             )}
@@ -7177,12 +7301,17 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             {step === 8 && (
               <>
                 <div>
-                  <div className="wizard-section-title">Rules & Review</div>
+                  <div className="wizard-section-title">{phase === 1 ? 'Review' : 'Rules & Review'}</div>
                   <div className="wizard-section-desc">
-                    Configure billing and compliance rules, then review your program configuration before activation.
+                    {phase === 1 
+                      ? 'Review your program configuration before activation.'
+                      : 'Configure billing and compliance rules, then review your program configuration before activation.'}
                   </div>
                 </div>
 
+                {/* Phase 2 only: Rules sections */}
+                {phase === 2 && (
+                <>
                 {/* Section 1: Apply from Rules Library */}
                 <div style={{ 
                   padding: 'var(--ica-spacing-16)',
@@ -7358,59 +7487,109 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                     ({form.appliedRules.length} from library, {form.programRules.filter(r => r.enabled).length} program-specific)
                   </div>
                 )}
-
                 <div className="divider" style={{ margin: 'var(--ica-spacing-8) 0' }} />
+                </>
+                )}
 
-                {/* Review Summary */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--ica-spacing-16)' }}>
-                  <div className="summary-section">
-                    <div className="summary-section-title">Identity</div>
-                    <div className="summary-row">
-                      <span className="summary-label">Name</span>
-                      <span className="summary-value">{form.name}</span>
+                {/* Review Summary - Phase aware */}
+                {phase === 1 ? (
+                  /* Phase 1: Simpler summary - Identity, Clinical, Enrollment, Staff */
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ica-spacing-16)' }}>
+                    <div className="summary-section">
+                      <div className="summary-section-title">Program Identity</div>
+                      <div className="summary-row">
+                        <span className="summary-label">Name</span>
+                        <span className="summary-value">{form.name || '—'}</span>
+                      </div>
                     </div>
-                    <div className="summary-row">
-                      <span className="summary-label">Engine</span>
-                      <span className="summary-value">{billingEngineOptions.find(e => e.value === form.billingEngine)?.label}</span>
+                    <div className="summary-section">
+                      <div className="summary-section-title">Clinical Documentation</div>
+                      <div className="summary-row">
+                        <span className="summary-label">Note types</span>
+                        <span className="summary-value">{form.noteTypes.length > 0 ? form.noteTypes.length : '—'}</span>
+                      </div>
+                      <div className="summary-row">
+                        <span className="summary-label">Forms & assessments</span>
+                        <span className="summary-value">{form.forms.length > 0 ? form.forms.length : '—'}</span>
+                      </div>
                     </div>
-                    <div className="summary-row">
-                      <span className="summary-label">NPI / MA</span>
-                      <span className="summary-value" style={{ fontFamily: 'monospace' }}>{form.billingNpi} / {form.billingMa}</span>
+                    <div className="summary-section">
+                      <div className="summary-section-title">Enrollment</div>
+                      <div className="summary-row">
+                        <span className="summary-label">Consent requirements</span>
+                        <span className="summary-value">{form.consents.length > 0 ? form.consents.length : '—'}</span>
+                      </div>
+                      <div className="summary-row">
+                        <span className="summary-label">Intake packet forms</span>
+                        <span className="summary-value">{form.intakePackageForms.length > 0 ? form.intakePackageForms.length : '—'}</span>
+                      </div>
                     </div>
-                    <div className="summary-row">
-                      <span className="summary-label">Payer</span>
-                      <span className="summary-value">{payerOptions.find(p => p.value === form.payer)?.label}</span>
+                    <div className="summary-section">
+                      <div className="summary-section-title">Staff & Clocks</div>
+                      <div className="summary-row">
+                        <span className="summary-label">Deadline rules</span>
+                        <span className="summary-value">{form.clocks.length > 0 ? form.clocks.length : '—'}</span>
+                      </div>
+                      <div className="summary-row">
+                        <span className="summary-label">Note types with access</span>
+                        <span className="summary-value">{Object.keys(form.noteAccess).length > 0 ? Object.keys(form.noteAccess).length : '—'}</span>
+                      </div>
                     </div>
                   </div>
+                ) : (
+                  /* Phase 2: Full summary with billing details */
+                  <>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--ica-spacing-16)' }}>
+                      <div className="summary-section">
+                        <div className="summary-section-title">Identity</div>
+                        <div className="summary-row">
+                          <span className="summary-label">Name</span>
+                          <span className="summary-value">{form.name}</span>
+                        </div>
+                        <div className="summary-row">
+                          <span className="summary-label">Engine</span>
+                          <span className="summary-value">{billingEngineOptions.find(e => e.value === form.billingEngine)?.label}</span>
+                        </div>
+                        <div className="summary-row">
+                          <span className="summary-label">NPI / MA</span>
+                          <span className="summary-value" style={{ fontFamily: 'monospace' }}>{form.billingNpi} / {form.billingMa}</span>
+                        </div>
+                        <div className="summary-row">
+                          <span className="summary-label">Payer</span>
+                          <span className="summary-value">{payerOptions.find(p => p.value === form.payer)?.label}</span>
+                        </div>
+                      </div>
 
-                  <div className="summary-section">
-                    <div className="summary-section-title">Configuration</div>
-                    <div className="summary-row">
-                      <span className="summary-label">Codes</span>
-                      <span className="summary-value">{form.codes.length}</span>
+                      <div className="summary-section">
+                        <div className="summary-section-title">Configuration</div>
+                        <div className="summary-row">
+                          <span className="summary-label">Codes</span>
+                          <span className="summary-value">{form.codes.length}</span>
+                        </div>
+                        <div className="summary-row">
+                          <span className="summary-label">Time-based rules</span>
+                          <span className="summary-value">{form.clocks.length}</span>
+                        </div>
+                        <div className="summary-row">
+                          <span className="summary-label">Conditional rules</span>
+                          <span className="summary-value">{(form.appliedRules || []).length + (form.programRules || []).filter(r => r.enabled).length}</span>
+                        </div>
+                        <div className="summary-row">
+                          <span className="summary-label">Rate rows</span>
+                          <span className="summary-value">{form.rates.length}</span>
+                        </div>
+                      </div>
                     </div>
-                    <div className="summary-row">
-                      <span className="summary-label">Time-based rules</span>
-                      <span className="summary-value">{form.clocks.length}</span>
-                    </div>
-                    <div className="summary-row">
-                      <span className="summary-label">Conditional rules</span>
-                      <span className="summary-value">{(form.appliedRules || []).length + (form.programRules || []).filter(r => r.enabled).length}</span>
-                    </div>
-                    <div className="summary-row">
-                      <span className="summary-label">Rate rows</span>
-                      <span className="summary-value">{form.rates.length}</span>
-                    </div>
-                  </div>
-                </div>
 
-                <div className="summary-section">
-                  <div className="summary-section-title">Staff</div>
-                  <div className="summary-row">
-                    <span className="summary-label">Credentialed</span>
-                    <span className="summary-value">{Object.keys(form.noteAccess).length} note types configured</span>
-                  </div>
-                </div>
+                    <div className="summary-section">
+                      <div className="summary-section-title">Staff</div>
+                      <div className="summary-row">
+                        <span className="summary-label">Credentialed</span>
+                        <span className="summary-value">{Object.keys(form.noteAccess).length} note types configured</span>
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 <div style={{
                   display: 'flex',
@@ -7429,10 +7608,21 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
                     style={{ width: 20, height: 20, accentColor: 'var(--ica-tertiary)', marginTop: 2 }}
                   />
                   <div style={{ fontSize: 'var(--font-size-12)' }}>
-                    <strong>I have reviewed these clocks, rules, codes and rates against our payer's current guidance and our license.</strong> The agency owns these values.
-                    <span style={{ color: 'var(--ica-secondary-active)', display: 'block', marginTop: 4, fontSize: 'var(--font-size-12)' }}>
-                      Recorded with name, date and the template version used as a starting point.
-                    </span>
+                    {phase === 1 ? (
+                      <>
+                        <strong>I have reviewed this program configuration.</strong> The agency owns these values.
+                        <span style={{ color: 'var(--ica-secondary-active)', display: 'block', marginTop: 4, fontSize: 'var(--font-size-12)' }}>
+                          Recorded with name and date.
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <strong>I have reviewed these clocks, rules, codes and rates against our payer's current guidance and our license.</strong> The agency owns these values.
+                        <span style={{ color: 'var(--ica-secondary-active)', display: 'block', marginTop: 4, fontSize: 'var(--font-size-12)' }}>
+                          Recorded with name, date and the template version used as a starting point.
+                        </span>
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -7452,8 +7642,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
           {/* Footer */}
           <div className="wizard-footer">
             <div className="wizard-footer-left">
-              {step > 1 && (
-                <div onClick={() => setStep(s => s - 1)} style={{ cursor: 'pointer' }}>
+              {!isFirstStep && (
+                <div onClick={prevStep} style={{ cursor: 'pointer' }}>
                   <Button title="Back" themeColor="secondary" fillMode="outline" size="medium" svgIcon="ica-arrow-left" />
                 </div>
               )}
@@ -7462,8 +7652,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
               <div onClick={onClose} style={{ cursor: 'pointer' }}>
                 <Button title="Cancel" themeColor="secondary" fillMode="flat" size="medium" />
               </div>
-              {step < 8 ? (
-                <div onClick={() => canContinue() && goToStep(step + 1)} style={{ cursor: canContinue() ? 'pointer' : 'not-allowed', opacity: canContinue() ? 1 : 0.5 }}>
+              {!isLastStep ? (
+                <div onClick={() => canContinue() && nextStep()} style={{ cursor: canContinue() ? 'pointer' : 'not-allowed', opacity: canContinue() ? 1 : 0.5 }}>
                   <Button title="Continue" themeColor="primary" fillMode="solid" size="medium" svgIcon="ica-arrow-right" />
                 </div>
               ) : (
@@ -8207,16 +8397,14 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         </div>
 
         <div className="content-card" style={{ background:'var(--ica-color-app-surface)', flex:1 }}>
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', paddingBottom:'var(--ica-spacing-12)', borderBottom:'1px solid var(--ica-color-border)' }}>
-            <div style={{ fontSize:'var(--font-size-16)', fontWeight:'var(--ica-font-weight-700)', color:'var(--ica-primary)' }}>
-              Staff Assignments
-            </div>
-            <div onClick={() => {}} style={{ cursor:'pointer' }}>
-              <Button title="Add Staff" themeColor="primary" fillMode="solid" size="medium" svgIcon="ica-plus" />
-            </div>
-          </div>
+          <div className="section-heading">Staff Assignments</div>
 
           <div className="grid-wrap">
+            <div className="grid-toolbar">
+              <div onClick={() => {}} style={{ cursor:'pointer' }}>
+                <Button title="+ Add Staff" themeColor="primary" fillMode="solid" size="medium" />
+              </div>
+            </div>
             <table className="kgrid">
               <colgroup>
                 <col style={{ width:'180px' }} />
@@ -8746,6 +8934,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   function App() {
     const [scene, setScene] = useState('settings');
     const [showSetupWizard, setShowSetupWizard] = useState(true);
+    const [wizardPhase, setWizardPhase] = useState(1);
     const [showDrawer, setShowDrawer] = useState(false);
 
     // ============================================================
@@ -8772,6 +8961,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
         {/* Program Setup Wizard */}
         {showSetupWizard && (
           <ProgramSetupWizard
+            phase={wizardPhase}
             onClose={() => setShowSetupWizard(false)}
             onComplete={handleWizardComplete}
             practiceNoteAccess={practiceNoteAccessState}
@@ -8819,9 +9009,15 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
             <span>Demo Controls</span>
             <span className="demo-close" onClick={() => setShowDrawer(false)}>×</span>
           </div>
-          <button className="demo-btn demo-btn-primary" onClick={() => { setShowSetupWizard(true); setShowDrawer(false); }}>
-            ✦ Setup Wizard
+          <div style={{ padding: 'var(--ica-spacing-8) var(--ica-spacing-16) var(--ica-spacing-4)', fontSize: 'var(--font-size-10)', fontWeight: 'var(--ica-font-weight-700)', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>Setup Wizard</div>
+          <button className={`demo-btn demo-btn-primary${wizardPhase === 1 ? ' active' : ''}`} onClick={() => { setWizardPhase(1); setShowSetupWizard(true); setShowDrawer(false); }}>
+            Phase 1 — Identity, Clinical, Enrollment…
           </button>
+          <button className={`demo-btn${wizardPhase === 2 ? ' active' : ''}`} onClick={() => { setWizardPhase(2); setShowSetupWizard(true); setShowDrawer(false); }}>
+            Phase 2 — All Steps
+          </button>
+          <div style={{ margin: 'var(--ica-spacing-8) var(--ica-spacing-16)', borderTop: '1px solid rgba(255,255,255,0.1)' }} />
+          <div style={{ padding: 'var(--ica-spacing-4) var(--ica-spacing-16)', fontSize: 'var(--font-size-10)', fontWeight: 'var(--ica-font-weight-700)', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>Other Scenes</div>
           <div style={{ padding: 'var(--ica-spacing-10) var(--ica-spacing-20) var(--ica-spacing-4)', fontSize: 'var(--font-size-10)', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '1px' }}>Settings</div>
           <button className={`demo-btn${scene === 'settings' ? ' active' : ''}`} onClick={() => { setScene('settings'); setShowDrawer(false); }}>Programs</button>
           <button className={`demo-btn${scene === 'note-settings' ? ' active' : ''}`} onClick={() => { setScene('settings'); setShowDrawer(false); }}>Note Settings</button>
